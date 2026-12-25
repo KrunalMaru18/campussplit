@@ -54,14 +54,14 @@ export default function CreateGroupModal({ isOpen, onClose, onSuccess }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-[#21213E] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.2)] overflow-hidden transition-all">
-        <div className="gradient-brand px-4 py-4 sm:p-5 text-white flex items-center justify-between shrink-0">
+      <div className="relative w-full max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-[#242424] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#E5DEC9] dark:border-[#39352D] overflow-hidden transition-all">
+        <div className="gradient-brand px-4 py-4 sm:p-5 text-[#141414] flex items-center justify-between shrink-0">
           <div className="min-w-0 pr-2">
             <h2 className="text-base sm:text-lg font-black flex items-center gap-2">
               <Users className="w-5 h-5 stroke-[2.5] shrink-0" />
               <span>Create New Group</span>
             </h2>
-            <p className="text-[11px] sm:text-xs text-[#DCD6FF] mt-0.5 font-medium">
+            <p className="text-[11px] sm:text-xs text-[#E6CB91] mt-0.5 font-medium">
               Organize shared expenses with your college peers
             </p>
           </div>
@@ -84,7 +84,7 @@ export default function CreateGroupModal({ isOpen, onClose, onSuccess }) {
           )}
 
           <div>
-            <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
               Group Name
             </label>
             <input
@@ -93,12 +93,12 @@ export default function CreateGroupModal({ isOpen, onClose, onSuccess }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full px-3.5 py-2.5 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-xs font-bold text-[#17172B] dark:text-white placeholder-[#7E7D9C] focus:outline-none focus:ring-2 focus:ring-[#6654D9]"
+              className="w-full px-3.5 py-2.5 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-xs font-bold text-[#1B1B1B] dark:text-[#FAF7F0] placeholder-[#A9A49A] focus:outline-none focus:ring-2 focus:ring-[#C6A15B]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
               Category
             </label>
             <div className="grid grid-cols-1 xs:grid-cols-2 gap-2">
@@ -109,8 +109,8 @@ export default function CreateGroupModal({ isOpen, onClose, onSuccess }) {
                   onClick={() => setCategory(cat.id)}
                   className={`p-2 rounded-xl border text-xs font-bold flex items-center gap-2 transition-all ${
                     category === cat.id
-                      ? 'bg-[#6654D9]/15 border-[#6654D9] text-[#6654D9] dark:text-[#DCD6FF] shadow-sm'
-                      : 'bg-white dark:bg-[#17172B] border-[#DCD6FF] dark:border-[rgba(145,127,242,0.2)] text-[#636280] dark:text-[#A5A4BF]'
+                      ? 'bg-[#C6A15B]/15 border-[#C6A15B] text-[#C6A15B] dark:text-[#E6CB91] shadow-sm'
+                      : 'bg-white dark:bg-[#141414] border-[#E6CB91] dark:border-[#39352D] text-[#A9A49A] dark:text-[#A9A49A]'
                   }`}
                 >
                   <span className="text-base">{cat.icon}</span>
@@ -121,7 +121,7 @@ export default function CreateGroupModal({ isOpen, onClose, onSuccess }) {
           </div>
 
           <div>
-            <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
               Description (Optional)
             </label>
             <textarea
@@ -129,22 +129,22 @@ export default function CreateGroupModal({ isOpen, onClose, onSuccess }) {
               placeholder="e.g. Room rent, groceries, wifi and electricity bills"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-xs font-semibold text-[#17172B] dark:text-white placeholder-[#7E7D9C] focus:outline-none focus:ring-2 focus:ring-[#6654D9]"
+              className="w-full px-3.5 py-2.5 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-xs font-semibold text-[#1B1B1B] dark:text-[#FAF7F0] placeholder-[#A9A49A] focus:outline-none focus:ring-2 focus:ring-[#C6A15B]"
             />
           </div>
 
-          <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)]">
+          <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#E5DEC9] dark:border-[#39352D]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.3)] text-[#636280] dark:text-[#A5A4BF] font-bold text-xs hover:bg-[#F0EFF9] dark:hover:bg-[#17172B] transition-colors"
+              className="px-4 py-2.5 rounded-xl border border-[#E6CB91] dark:border-[rgba(198,161,91,0.35)] text-[#A9A49A] dark:text-[#A9A49A] font-bold text-xs hover:bg-[#EFEAE0] dark:hover:bg-[#2B2B2B] transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-xl gradient-brand text-white font-black text-xs shadow-md shadow-[#6654D9]/30 hover:brightness-105 active:scale-95 disabled:opacity-50 transition-all flex items-center gap-1.5"
+              className="px-6 py-2.5 rounded-xl gradient-brand text-[#141414] font-black text-xs shadow-md shadow-[#C6A15B]/30 hover:brightness-105 active:scale-95 disabled:opacity-50 transition-all flex items-center gap-1.5"
             >
               {loading ? <span>Creating...</span> : <span>Create Group</span>}
             </button>

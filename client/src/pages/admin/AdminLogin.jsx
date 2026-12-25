@@ -61,12 +61,12 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen min-h-dvh flex flex-col justify-center app-auth-safe sm:px-6 lg:px-8 bg-black text-white relative overflow-x-clip">
+    <div className="min-h-screen min-h-dvh flex flex-col justify-center app-auth-safe sm:px-6 lg:px-8 bg-[#141414] text-[#FAF7F0] relative overflow-x-clip">
       {/* Background glow effects */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2 relative z-10">
-        <div className="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-amber-500 items-center justify-center text-white shadow-2xl shadow-purple-500/20 ring-4 ring-purple-500/10">
+        <div className="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-tr from-gold-500 to-amber-500 items-center justify-center text-white shadow-2xl shadow-gold-500/20 ring-4 ring-gold-500/10">
           <Shield className="w-7 h-7" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
@@ -116,7 +116,7 @@ export default function AdminLogin() {
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
                   required
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl text-sm text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl text-sm text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-gold-500"
                 />
               </div>
             </div>
@@ -124,7 +124,7 @@ export default function AdminLogin() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-500 text-white font-bold text-sm shadow-lg shadow-purple-600/30 hover:brightness-110 active:scale-95 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-gold-500 via-gold-500 to-amber-500 text-white font-bold text-sm shadow-lg shadow-gold-500/30 hover:brightness-110 active:scale-95 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
             >
               {loading ? <span>Authenticating Admin...</span> : <span>Enter Admin Command Center</span>}
               <ArrowRight className="w-4 h-4" />
@@ -133,7 +133,7 @@ export default function AdminLogin() {
 
           <div className="text-center text-xs text-slate-500 dark:text-neutral-400 pt-2 border-t border-slate-200 dark:border-neutral-800">
             Looking for regular student portal?{' '}
-            <NavLink to="/dashboard" className="font-bold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300">
+            <NavLink to="/dashboard" className="font-bold text-gold-500 dark:text-gold-200 hover:text-gold-600 dark:hover:text-gold-200">
               Return to Student View
             </NavLink>
           </div>

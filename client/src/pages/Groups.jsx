@@ -47,14 +47,14 @@ export default function Groups() {
   });
 
   return (
-    <div className="px-3.5 pt-4 sm:px-6 sm:pt-6 lg:p-8 app-pb-mobile-nav space-y-5 sm:space-y-6 max-w-6xl mx-auto transition-colors duration-200 min-w-0">
+    <div className="px-3.5 pt-4 sm:px-6 sm:pt-6 lg:p-8 app-pb-mobile-nav space-y-5 sm:space-y-6 max-w-6xl mx-auto transition-colors duration-200 min-w-0 animate-page-enter">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
         <div className="min-w-0">
-          <h1 className="text-[clamp(1.35rem,4vw,1.5rem)] font-black text-[#17172B] dark:text-white tracking-tight">
+          <h1 className="text-[clamp(1.35rem,4vw,1.5rem)] font-black text-[#1B1B1B] dark:text-[#FAF7F0] tracking-tight">
             My Groups
           </h1>
-          <p className="text-xs sm:text-sm text-[#7E7D9C] dark:text-[#A5A4BF] font-semibold">
+          <p className="text-xs sm:text-sm text-[#A9A49A] dark:text-[#A9A49A] font-semibold">
             Manage your shared expenses with college friends, trips, and roommates
           </p>
         </div>
@@ -62,14 +62,14 @@ export default function Groups() {
         <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto shrink-0">
           <button
             onClick={() => setIsJoinOpen(true)}
-            className="px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-[#21213E] border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)] text-[#17172B] dark:text-white font-bold text-xs shadow-sm hover:bg-[#F0EFF9] dark:hover:bg-[#29294D] active:scale-95 transition-all flex items-center justify-center gap-1.5 min-h-[40px]"
+            className="px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-[#242424] border border-[#E5DEC9] dark:border-[#39352D] text-[#1B1B1B] dark:text-[#FAF7F0] font-bold text-xs shadow-sm hover:bg-[#EFEAE0] dark:hover:bg-[#2B2B2B] active:scale-95 transition-all flex items-center justify-center gap-1.5 min-h-[40px]"
           >
-            <KeyRound className="w-3.5 h-3.5 text-[#6654D9] dark:text-[#917FF2] shrink-0" />
+            <KeyRound className="w-3.5 h-3.5 text-[#C6A15B] dark:text-[#E6CB91] shrink-0" />
             <span className="truncate">Join Code</span>
           </button>
           <button
             onClick={() => setIsCreateOpen(true)}
-            className="px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl gradient-brand text-white font-bold text-xs shadow-md shadow-[#6654D9]/30 hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-1.5 min-h-[40px]"
+            className="px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl gradient-brand text-[#141414] font-bold text-xs shadow-md shadow-[#C6A15B]/30 hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-1.5 min-h-[40px]"
           >
             <Plus className="w-4 h-4 stroke-[3] shrink-0" />
             <span className="truncate">Create Group</span>
@@ -94,13 +94,13 @@ export default function Groups() {
       {/* Search & Filter Toolbar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-[#7E7D9C]" />
+          <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-[#A9A49A]" />
           <input
             type="text"
             placeholder="Search groups..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3.5 py-2 bg-white dark:bg-[#21213E] border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)] text-[#17172B] dark:text-white rounded-xl text-xs font-semibold placeholder-[#7E7D9C] shadow-sm"
+            className="w-full pl-9 pr-3.5 py-2 bg-white dark:bg-[#242424] border border-[#E5DEC9] dark:border-[#39352D] text-[#1B1B1B] dark:text-[#FAF7F0] rounded-xl text-xs font-semibold placeholder-[#A9A49A] shadow-sm"
           />
         </div>
 
@@ -111,8 +111,8 @@ export default function Groups() {
               onClick={() => setCategoryFilter(cat)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 categoryFilter === cat
-                  ? 'bg-[#6654D9] text-white shadow-md shadow-[#6654D9]/25'
-                  : 'bg-white dark:bg-[#21213E] text-[#636280] dark:text-[#A5A4BF] border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)] hover:bg-[#F0EFF9] dark:hover:bg-[#29294D]'
+                  ? 'bg-[#C6A15B] text-[#141414] shadow-md shadow-[#C6A15B]/25'
+                  : 'bg-white dark:bg-[#242424] text-[#A9A49A] dark:text-[#A9A49A] border border-[#E5DEC9] dark:border-[#39352D] hover:bg-[#EFEAE0] dark:hover:bg-[#2B2B2B]'
               }`}
             >
               {cat}
@@ -125,7 +125,7 @@ export default function Groups() {
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 animate-pulse">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-48 bg-[#EAE9F5] dark:bg-[#21213E] rounded-2xl"></div>
+            <div key={i} className="h-48 bg-[#E5DEC9] dark:bg-[#242424] rounded-2xl"></div>
           ))}
         </div>
       ) : (
@@ -143,15 +143,15 @@ export default function Groups() {
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <CategoryBadge categoryId={g.category} size="xs" />
-                    <span className="font-mono text-[10px] text-[#6654D9] dark:text-[#DCD6FF] font-black bg-[#6654D9]/10 dark:bg-[#6654D9]/20 px-2 py-0.5 rounded-md border border-[#6654D9]/30">
+                    <span className="font-mono text-[10px] text-[#C6A15B] dark:text-[#E6CB91] font-black bg-[#C6A15B]/10 dark:bg-[#C6A15B]/20 px-2 py-0.5 rounded-md border border-[#C6A15B]/30">
                       {g.invite_code}
                     </span>
                   </div>
 
-                  <h3 className="font-black text-base text-[#17172B] dark:text-white group-hover:text-[#6654D9] dark:group-hover:text-[#917FF2] transition-colors line-clamp-1">
+                  <h3 className="font-black text-base text-[#1B1B1B] dark:text-[#FAF7F0] group-hover:text-[#C6A15B] dark:group-hover:text-[#E6CB91] transition-colors line-clamp-1">
                     {g.name}
                   </h3>
-                  <p className="text-xs text-[#7E7D9C] dark:text-[#A5A4BF] mt-1 line-clamp-2 font-medium">
+                  <p className="text-xs text-[#A9A49A] dark:text-[#A9A49A] mt-1 line-clamp-2 font-medium">
                     {g.description || 'No description provided'}
                   </p>
 
@@ -162,29 +162,29 @@ export default function Groups() {
                         <img
                           key={m.id}
                           src={m.avatar_url || `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${m.name}`}
-                          className="inline-block h-6 w-6 rounded-full ring-2 ring-white dark:ring-[#21213E] object-cover"
+                          className="inline-block h-6 w-6 rounded-full ring-2 ring-white dark:ring-[#242424] object-cover"
                           alt={m.name}
                         />
                       ))}
                     </div>
-                    <span className="text-[11px] text-[#7E7D9C] dark:text-[#A5A4BF] font-bold">
+                    <span className="text-[11px] text-[#A9A49A] dark:text-[#A9A49A] font-bold">
                       {g.memberCount} members
                     </span>
                   </div>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)] flex items-center justify-between">
+                <div className="pt-4 mt-4 border-t border-[#E5DEC9] dark:border-[#39352D] flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] uppercase font-black text-[#7E7D9C] dark:text-[#A5A4BF] block tracking-wider">
+                    <span className="text-[10px] uppercase font-black text-[#A9A49A] dark:text-[#A9A49A] block tracking-wider">
                       Total Spend
                     </span>
-                    <span className="text-xs font-black text-[#17172B] dark:text-white">
+                    <span className="text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0]">
                       {formatCurrency(g.totalSpending)}
                     </span>
                   </div>
 
                   <div className="text-right">
-                    <span className="text-[10px] uppercase font-black text-[#7E7D9C] dark:text-[#A5A4BF] block tracking-wider">
+                    <span className="text-[10px] uppercase font-black text-[#A9A49A] dark:text-[#A9A49A] block tracking-wider">
                       Your Balance
                     </span>
                     <span
@@ -193,7 +193,7 @@ export default function Groups() {
                           ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
                           : owes
                           ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
-                          : 'bg-[#F0EFF9] dark:bg-[#29294D] text-[#7E7D9C]'
+                          : 'bg-[#EFEAE0] dark:bg-[#2B2B2B] text-[#A9A49A]'
                       }`}
                     >
                       {isOwed
@@ -210,16 +210,16 @@ export default function Groups() {
 
           {!error && filteredGroups.length === 0 && (
             <div className="sm:col-span-2 lg:col-span-3 campus-card p-12 text-center space-y-4 border-dashed">
-              <Users2 className="w-12 h-12 text-[#7E7D9C] dark:text-[#A5A4BF] mx-auto opacity-50" />
+              <Users2 className="w-12 h-12 text-[#A9A49A] dark:text-[#A9A49A] mx-auto opacity-50" />
               <div>
-                <h3 className="font-black text-[#17172B] dark:text-white text-base">No groups found</h3>
-                <p className="text-xs text-[#7E7D9C] dark:text-[#A5A4BF] max-w-sm mx-auto mt-1 font-medium">
+                <h3 className="font-black text-[#1B1B1B] dark:text-[#FAF7F0] text-base">No groups found</h3>
+                <p className="text-xs text-[#A9A49A] dark:text-[#A9A49A] max-w-sm mx-auto mt-1 font-medium">
                   You are not a member of any group matching this filter.
                 </p>
               </div>
               <button
                 onClick={() => setIsCreateOpen(true)}
-                className="px-5 py-2.5 rounded-xl gradient-brand text-white font-bold text-xs shadow-md"
+                className="px-5 py-2.5 rounded-xl gradient-brand text-[#141414] font-bold text-xs shadow-md"
               >
                 Create a Group Now
               </button>

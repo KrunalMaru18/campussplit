@@ -277,14 +277,14 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-lg max-h-[92dvh] flex flex-col bg-white dark:bg-[#21213E] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.2)] overflow-hidden transition-all">
+      <div className="relative w-full max-w-lg max-h-[92dvh] flex flex-col bg-white dark:bg-[#242424] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#E5DEC9] dark:border-[#39352D] overflow-hidden animate-modal-up">
         {/* Modal Header */}
-        <div className="gradient-brand px-4 py-4 sm:p-5 text-white flex items-center justify-between shrink-0">
+        <div className="gradient-brand px-4 py-4 sm:p-5 text-[#141414] flex items-center justify-between shrink-0">
           <div className="min-w-0 pr-2">
             <h2 className="text-base sm:text-lg font-black tracking-tight">
               {editingExpense ? 'Edit Expense' : 'Add New Expense'}
             </h2>
-            <p className="text-[11px] sm:text-xs text-[#DCD6FF] mt-0.5 font-medium">
+            <p className="text-[11px] sm:text-xs text-[#E6CB91] mt-0.5 font-medium">
               Record a shared bill and split it smartly with your group
             </p>
           </div>
@@ -309,14 +309,14 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
 
           {/* Group Selector */}
           <div>
-            <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
               Select Group
             </label>
             <select
               value={selectedGroupId}
               onChange={(e) => setSelectedGroupId(e.target.value)}
               disabled={!!editingExpense}
-              className="w-full px-3.5 py-2.5 bg-[#F0EFF9] dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-xs font-bold text-[#17172B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6654D9]"
+              className="w-full px-3.5 py-2.5 bg-[#EFEAE0] dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-xs font-bold text-[#1B1B1B] dark:text-[#FAF7F0] focus:outline-none focus:ring-2 focus:ring-[#C6A15B]"
             >
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -329,7 +329,7 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
           {/* Title & Amount Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
                 Expense Title
               </label>
               <input
@@ -338,15 +338,15 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-xs font-semibold text-[#17172B] dark:text-white placeholder-[#7E7D9C] focus:outline-none focus:ring-2 focus:ring-[#6654D9]"
+                className="w-full px-3.5 py-2.5 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-xs font-semibold text-[#1B1B1B] dark:text-[#FAF7F0] placeholder-[#A9A49A] focus:outline-none focus:ring-2 focus:ring-[#C6A15B]"
               />
             </div>
             <div>
-              <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
                 Amount (₹ INR)
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-2.5 font-black text-[#6654D9] dark:text-[#917FF2]">₹</span>
+                <span className="absolute left-3 top-2.5 font-black text-[#C6A15B] dark:text-[#E6CB91]">₹</span>
                 <input
                   type="number"
                   step="0.01"
@@ -355,7 +355,7 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   required
-                  className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-xs font-black text-[#17172B] dark:text-white placeholder-[#7E7D9C] focus:outline-none focus:ring-2 focus:ring-[#6654D9]"
+                  className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] placeholder-[#A9A49A] focus:outline-none focus:ring-2 focus:ring-[#C6A15B]"
                 />
               </div>
             </div>
@@ -364,13 +364,13 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
           {/* Category & Date Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
                 Category
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-xs font-semibold text-[#17172B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6654D9]"
+                className="w-full px-3.5 py-2.5 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-xs font-semibold text-[#1B1B1B] dark:text-[#FAF7F0] focus:outline-none focus:ring-2 focus:ring-[#C6A15B]"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -380,27 +380,27 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
               </select>
             </div>
             <div>
-              <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
                 Expense Date
               </label>
               <input
                 type="date"
                 value={expenseDate}
                 onChange={(e) => setExpenseDate(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-xs font-semibold text-[#17172B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6654D9]"
+                className="w-full px-3.5 py-2.5 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-xs font-semibold text-[#1B1B1B] dark:text-[#FAF7F0] focus:outline-none focus:ring-2 focus:ring-[#C6A15B]"
               />
             </div>
           </div>
 
           {/* Paid By Dropdown */}
           <div>
-            <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
               Who Paid?
             </label>
             <select
               value={paidById}
               onChange={(e) => setPaidById(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-xs font-bold text-[#17172B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6654D9]"
+              className="w-full px-3.5 py-2.5 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-xs font-bold text-[#1B1B1B] dark:text-[#FAF7F0] focus:outline-none focus:ring-2 focus:ring-[#C6A15B]"
             >
               {members.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -412,17 +412,17 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
 
           {/* Splitting Method Tabs */}
           <div className="pt-2">
-            <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-2">
+            <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-2">
               Splitting Method
             </label>
-            <div className="grid grid-cols-3 gap-1 bg-[#F0EFF9] dark:bg-[#17172B] p-1 rounded-xl border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.2)]">
+            <div className="grid grid-cols-3 gap-1 bg-[#EFEAE0] dark:bg-[#141414] p-1 rounded-xl border border-[#E6CB91] dark:border-[#39352D]">
               <button
                 type="button"
                 onClick={() => setSplitType('EQUAL')}
                 className={`flex items-center justify-center gap-1 py-2.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all ${
                   splitType === 'EQUAL'
-                    ? 'bg-[#6654D9] text-white shadow-sm'
-                    : 'text-[#636280] dark:text-[#A5A4BF] hover:text-[#17172B] dark:hover:text-white'
+                    ? 'bg-[#C6A15B] text-[#141414] shadow-sm'
+                    : 'text-[#A9A49A] dark:text-[#A9A49A] hover:text-[#141414] dark:hover:text-white'
                 }`}
               >
                 <Divide className="w-3.5 h-3.5 shrink-0" />
@@ -433,8 +433,8 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
                 onClick={() => setSplitType('UNEQUAL')}
                 className={`flex items-center justify-center gap-1 py-2.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all ${
                   splitType === 'UNEQUAL'
-                    ? 'bg-[#6654D9] text-white shadow-sm'
-                    : 'text-[#636280] dark:text-[#A5A4BF] hover:text-[#17172B] dark:hover:text-white'
+                    ? 'bg-[#C6A15B] text-[#141414] shadow-sm'
+                    : 'text-[#A9A49A] dark:text-[#A9A49A] hover:text-[#141414] dark:hover:text-white'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
@@ -445,8 +445,8 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
                 onClick={() => setSplitType('PERCENTAGE')}
                 className={`flex items-center justify-center gap-1 py-2.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all ${
                   splitType === 'PERCENTAGE'
-                    ? 'bg-[#6654D9] text-white shadow-sm'
-                    : 'text-[#636280] dark:text-[#A5A4BF] hover:text-[#17172B] dark:hover:text-white'
+                    ? 'bg-[#C6A15B] text-[#141414] shadow-sm'
+                    : 'text-[#A9A49A] dark:text-[#A9A49A] hover:text-[#141414] dark:hover:text-white'
                 }`}
               >
                 <Percent className="w-3.5 h-3.5 shrink-0" />
@@ -456,20 +456,20 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
           </div>
 
           {/* Split Detail Panels */}
-          <div className="p-4 bg-[#F0EFF9]/70 dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.2)] rounded-2xl space-y-3">
+          <div className="p-4 bg-[#EFEAE0]/80 dark:bg-[#1B1B1B] border border-[#E6CB91] dark:border-[#39352D] rounded-2xl space-y-3">
             {splitType === 'EQUAL' && (
               <div>
-                <div className="flex items-center justify-between text-xs text-[#7E7D9C] dark:text-[#A5A4BF] mb-2 font-bold">
+                <div className="flex items-center justify-between text-xs text-[#A9A49A] dark:text-[#A9A49A] mb-2 font-bold">
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => handleSelectAll(selectedMembersCount !== members.length)}
-                      className="text-[#6654D9] dark:text-[#917FF2] hover:underline"
+                      className="text-[#C6A15B] dark:text-[#E6CB91] hover:underline"
                     >
                       {selectedMembersCount === members.length ? 'Deselect All' : 'Select All'}
                     </button>
                   </div>
-                  <span className="text-[#6654D9] dark:text-[#DCD6FF]">
+                  <span className="text-[#C6A15B] dark:text-[#E6CB91]">
                     {formatCurrency(equalPerPerson)} / person ({selectedMembersCount} selected)
                   </span>
                 </div>
@@ -482,14 +482,14 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
                         onClick={() => handleToggleMember(m.id)}
                         className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer border text-xs font-bold transition-all ${
                           isSelected
-                            ? 'bg-white dark:bg-[#21213E] border-[#6654D9]/40 text-[#17172B] dark:text-white shadow-sm'
-                            : 'bg-transparent border-transparent text-[#7E7D9C] opacity-60'
+                            ? 'bg-white dark:bg-[#242424] border-[#C6A15B]/40 text-[#1B1B1B] dark:text-[#FAF7F0] shadow-sm'
+                            : 'bg-transparent border-transparent text-[#A9A49A] opacity-60'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
                           <div
                             className={`w-4 h-4 rounded-md flex items-center justify-center text-white ${
-                              isSelected ? 'bg-[#6654D9]' : 'bg-slate-300 dark:bg-slate-700'
+                              isSelected ? 'bg-[#C6A15B]' : 'bg-slate-300 dark:bg-slate-700'
                             }`}
                           >
                             {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
@@ -507,10 +507,10 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
             {splitType === 'UNEQUAL' && (
               <div>
                 <div className="flex items-center justify-between text-xs mb-2 font-bold">
-                  <span className="text-[#7E7D9C]">Enter amount for each friend:</span>
+                  <span className="text-[#A9A49A]">Enter amount for each friend:</span>
                   <span
                     className={`font-black ${
-                      Math.abs(unequalDiff) < 0.05 ? 'text-emerald-600 dark:text-emerald-400' : 'text-[#FF5A79]'
+                      Math.abs(unequalDiff) < 0.05 ? 'text-emerald-600 dark:text-emerald-400' : 'text-[#FB7185]'
                     }`}
                   >
                     ₹{unequalSum.toFixed(2)} / ₹{totalAmountNum.toFixed(2)}
@@ -520,16 +520,16 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
                 <div className="space-y-2 max-h-44 overflow-y-auto">
                   {members.map((m) => (
                     <div key={m.id} className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-bold text-[#17172B] dark:text-white truncate min-w-0 flex-1">{m.name}</span>
+                      <span className="font-bold text-[#1B1B1B] dark:text-[#FAF7F0] truncate min-w-0 flex-1">{m.name}</span>
                       <div className="flex items-center gap-1 w-28 shrink-0">
-                        <span className="text-[#6654D9] dark:text-[#917FF2] font-black">₹</span>
+                        <span className="text-[#C6A15B] dark:text-[#E6CB91] font-black">₹</span>
                         <input
                           type="number"
                           step="0.01"
                           placeholder="0.00"
                           value={memberSplits[m.id]?.amount_owed || ''}
                           onChange={(e) => handleAmountChange(m.id, e.target.value)}
-                          className="w-full px-2 py-1.5 bg-white dark:bg-[#21213E] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-lg text-right font-black text-[#17172B] dark:text-white focus:outline-none focus:ring-1 focus:ring-[#6654D9]"
+                          className="w-full px-2 py-1.5 bg-white dark:bg-[#242424] border border-[#E6CB91] dark:border-[#39352D] rounded-lg text-right font-black text-[#1B1B1B] dark:text-[#FAF7F0] focus:outline-none focus:ring-1 focus:ring-[#C6A15B]"
                         />
                       </div>
                     </div>
@@ -541,10 +541,10 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
             {splitType === 'PERCENTAGE' && (
               <div>
                 <div className="flex items-center justify-between text-xs mb-2 font-bold">
-                  <span className="text-[#7E7D9C]">Enter percentage:</span>
+                  <span className="text-[#A9A49A]">Enter percentage:</span>
                   <span
                     className={`font-black ${
-                      Math.abs(percentageDiff) < 0.1 ? 'text-emerald-600 dark:text-emerald-400' : 'text-[#FF5A79]'
+                      Math.abs(percentageDiff) < 0.1 ? 'text-emerald-600 dark:text-emerald-400' : 'text-[#FB7185]'
                     }`}
                   >
                     {percentageSum.toFixed(1)}% / 100%
@@ -558,8 +558,8 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
                     return (
                       <div key={m.id} className="flex items-center justify-between gap-2 text-xs">
                         <div className="min-w-0 flex-1">
-                          <span className="font-bold text-[#17172B] dark:text-white block truncate">{m.name}</span>
-                          <span className="text-[10px] text-[#7E7D9C]">≈ {formatCurrency(calcRupees)}</span>
+                          <span className="font-bold text-[#1B1B1B] dark:text-[#FAF7F0] block truncate">{m.name}</span>
+                          <span className="text-[10px] text-[#A9A49A]">≈ {formatCurrency(calcRupees)}</span>
                         </div>
                         <div className="flex items-center gap-1 w-24 shrink-0">
                           <input
@@ -570,9 +570,9 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
                             placeholder="0"
                             value={memberSplits[m.id]?.percentage || ''}
                             onChange={(e) => handlePercentageChange(m.id, e.target.value)}
-                            className="w-full px-2 py-1.5 bg-white dark:bg-[#21213E] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-lg text-right font-black text-[#17172B] dark:text-white focus:outline-none focus:ring-1 focus:ring-[#6654D9]"
+                            className="w-full px-2 py-1.5 bg-white dark:bg-[#242424] border border-[#E6CB91] dark:border-[#39352D] rounded-lg text-right font-black text-[#1B1B1B] dark:text-[#FAF7F0] focus:outline-none focus:ring-1 focus:ring-[#C6A15B]"
                           />
-                          <span className="text-[#7E7D9C] font-black">%</span>
+                          <span className="text-[#A9A49A] font-black">%</span>
                         </div>
                       </div>
                     );
@@ -584,7 +584,7 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
 
           {/* Notes Optional */}
           <div>
-            <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
               Notes / Receipt Details (Optional)
             </label>
             <input
@@ -592,23 +592,23 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
               placeholder="e.g. Paid via UPI, bill uploaded on WhatsApp"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-xs font-semibold text-[#17172B] dark:text-white placeholder-[#7E7D9C] focus:outline-none focus:ring-2 focus:ring-[#6654D9]"
+              className="w-full px-3.5 py-2.5 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-xs font-semibold text-[#1B1B1B] dark:text-[#FAF7F0] placeholder-[#A9A49A] focus:outline-none focus:ring-2 focus:ring-[#C6A15B]"
             />
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-3 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3 border-t border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)]">
+          <div className="pt-3 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3 border-t border-[#E5DEC9] dark:border-[#39352D]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.3)] text-[#636280] dark:text-[#A5A4BF] font-bold text-xs hover:bg-[#F0EFF9] dark:hover:bg-[#17172B] transition-colors min-h-[42px]"
+              className="px-4 py-2.5 rounded-xl border border-[#E6CB91] dark:border-[rgba(198,161,91,0.35)] text-[#A9A49A] dark:text-[#A9A49A] font-bold text-xs hover:bg-[#EFEAE0] dark:hover:bg-[#2B2B2B] transition-colors min-h-[42px]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-xl gradient-brand text-white font-black text-xs shadow-md shadow-[#6654D9]/30 hover:brightness-105 active:scale-95 disabled:opacity-50 transition-all flex items-center justify-center gap-1.5 min-h-[42px]"
+              className="px-6 py-2.5 rounded-xl gradient-brand text-[#141414] font-black text-xs shadow-md shadow-[#C6A15B]/30 hover:brightness-105 active:scale-95 disabled:opacity-50 transition-all flex items-center justify-center gap-1.5 min-h-[42px]"
             >
               {loading ? (
                 <span>Saving...</span>

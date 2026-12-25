@@ -36,8 +36,8 @@ const AdminDashboard = React.lazy(() => import('./pages/admin/AdminDashboard'));
 function PageLoadingFallback() {
   return (
     <div className="min-h-[50vh] flex flex-col items-center justify-center p-8 space-y-3">
-      <div className="w-9 h-9 border-3 border-[#6654D9]/30 border-t-[#6654D9] rounded-full animate-spin"></div>
-      <p className="text-xs font-semibold text-[#7E7D9C] dark:text-[#A5A4BF]">Loading view...</p>
+      <div className="w-9 h-9 border-3 border-[#C6A15B]/30 border-t-[#C6A15B] rounded-full animate-spin"></div>
+      <p className="text-xs font-semibold text-[#A9A49A] dark:text-[#A9A49A]">Loading view...</p>
     </div>
   );
 }
@@ -48,9 +48,9 @@ function ProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F7F7FC] dark:bg-[#17172B] gap-3">
-        <div className="w-10 h-10 border-4 border-[#6654D9]/30 border-t-[#6654D9] rounded-full animate-spin"></div>
-        <p className="text-xs font-semibold text-[#7E7D9C] dark:text-[#A5A4BF]">Verifying session...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F6F3EC] dark:bg-[#141414] gap-3">
+        <div className="w-10 h-10 border-4 border-[#C6A15B]/30 border-t-[#C6A15B] rounded-full animate-spin"></div>
+        <p className="text-xs font-semibold text-[#A9A49A] dark:text-[#A9A49A]">Verifying session...</p>
       </div>
     );
   }
@@ -62,45 +62,56 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
-// Admin Route Guard
+// Admin / Super Admin Route Guard (strictly verifies authenticated role from backend)
 function AdminRoute({ children }) {
-  const adminToken = localStorage.getItem('campussplit_admin_token') || localStorage.getItem('campussplit_token');
   const { user, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black">
+      <div className="min-h-screen min-h-dvh flex items-center justify-center bg-[#141414]">
         <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
 
-  // Allow if adminToken exists OR if logged-in user is Krunal / is_admin
-  const isKrunalOrAdmin =
-    user?.is_admin ||
-    ['krunal@campus.edu', 'krunal@gmail.com', 'marukrunal.study@gmail.com', 'krunalmaru@gmail.com'].includes(
-      user?.email?.toLowerCase()
-    ) ||
-    user?.email?.toLowerCase().startsWith('krunal');
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
 
-  if (isKrunalOrAdmin && !localStorage.getItem('campussplit_admin_user')) {
-    localStorage.setItem(
-      'campussplit_admin_user',
-      JSON.stringify({
-        id: user.id,
-        name: user.name || 'Krunal',
-        email: user.email,
-        admin_id: user.admin_id || 'ADMIN-KRUNAL-007',
-        role: 'admin',
-      })
+  const isAuthorizedAdmin =
+    user.role === 'super_admin' || user.role === 'admin' || Boolean(user.is_admin);
+
+  if (!isAuthorizedAdmin) {
+    return (
+      <div className="min-h-screen min-h-dvh flex items-center justify-center bg-[#F6F3EC] dark:bg-[#141414] p-6 text-center">
+        <div className="campus-card max-w-md w-full p-8 space-y-4">
+          <h1 className="text-xl font-black text-[#1B1B1B] dark:text-[#FAF7F0]">Access Denied</h1>
+          <p className="text-sm text-[#A9A49A] dark:text-[#A9A49A]">
+            You do not have administrator permissions to access this portal.
+          </p>
+          <a
+            href="/dashboard"
+            className="inline-block px-5 py-2.5 rounded-xl gradient-brand text-[#141414] font-bold text-xs shadow-md"
+          >
+            Back to Dashboard
+          </a>
+        </div>
+      </div>
     );
   }
 
-  if (!adminToken && !isKrunalOrAdmin) {
-    return <Navigate to="/admin/login" replace />;
-  }
-
   return children;
+}
+
+// Root Entry Redirect based on authenticated role
+function HomeRedirect() {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.role === 'super_admin' || user.role === 'admin' || Boolean(user.is_admin)) {
+    return <Navigate to="/admin" replace />;
+  }
+  return <Navigate to="/dashboard" replace />;
 }
 
 // Main App Layout
@@ -126,7 +137,7 @@ function AppLayout() {
   };
 
   return (
-    <div className="flex min-h-screen min-h-dvh bg-[#F7F7FC] dark:bg-[#17172B] text-[#17172B] dark:text-white font-sans transition-colors duration-200 overflow-x-clip">
+    <div className="flex min-h-screen min-h-dvh bg-[#F6F3EC] dark:bg-[#141414] text-[#1B1B1B] dark:text-[#FAF7F0] font-sans transition-colors duration-200 overflow-x-clip">
       {/* Desktop Sidebar */}
       <Sidebar onOpenAddExpense={() => setIsAddExpenseOpen(true)} />
 
@@ -204,6 +215,9 @@ function AppContent() {
       )}
       <React.Suspense fallback={<PageLoadingFallback />}>
         <Routes>
+          {/* Root entry: after Splash, route to Login (unauthenticated) or role dashboard */}
+          <Route path="/" element={<HomeRedirect />} />
+
           {/* Public Routes */}
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />

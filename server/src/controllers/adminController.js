@@ -4,50 +4,48 @@ const { query, getDbType, isPersistentDb } = require('../config/db');
 const { JWT_SECRET } = require('../middleware/auth');
 const { getLiveStats, emitToAdmin, broadcastEvent } = require('../config/socket');
 
-// Specific Super Admin Master Passcode
-const ADMIN_MASTER_PASSCODE = 'admin@krunal2026';
-
-// 1. Admin Login via Specific Admin ID
+// 1. Admin Login via Admin ID or Email (strictly verified against database hash & role)
 exports.adminLogin = async (req, res) => {
   try {
     const { adminId, passcode } = req.body;
 
     if (!adminId || !passcode) {
-      return res.status(400).json({ error: 'Admin ID and passcode are required.' });
+      return res.status(400).json({ error: 'Admin ID and password are required.' });
     }
 
     const cleanAdminId = adminId.trim().toUpperCase();
 
-    // Check against users table with is_admin = 1
+    // Check against users table with admin or super_admin role
     const userRes = await query(
-      `SELECT id, name, email, avatar_url, upi_id, is_admin, admin_id, password_hash
+      `SELECT id, name, email, avatar_url, upi_id, is_admin, role, admin_id, password_hash
        FROM users
-       WHERE (UPPER(admin_id) = $1 OR UPPER(email) = $1) AND is_admin = 1`,
+       WHERE (UPPER(admin_id) = $1 OR UPPER(email) = $1)
+         AND (role IN ('admin', 'super_admin') OR is_admin = 1)`,
       [cleanAdminId]
     );
 
     if (userRes.rows.length === 0) {
-      return res.status(401).json({ error: 'Unauthorized: Invalid Admin ID or not an administrator.' });
+      return res.status(401).json({ error: 'Unauthorized: Invalid Admin ID or insufficient privileges.' });
     }
 
     const adminUser = userRes.rows[0];
 
-    // Check passcode against master passcode OR user's own password
-    const isMasterMatch = passcode === ADMIN_MASTER_PASSCODE;
-    const isUserPasswordMatch = await bcrypt.compare(passcode, adminUser.password_hash);
-
-    if (!isMasterMatch && !isUserPasswordMatch) {
-      return res.status(401).json({ error: 'Invalid admin passcode.' });
+    const isPasswordMatch = await bcrypt.compare(passcode, adminUser.password_hash);
+    if (!isPasswordMatch) {
+      return res.status(401).json({ error: 'Invalid admin password.' });
     }
 
-    // Sign Admin Token
+    const effectiveRole = adminUser.role === 'super_admin' ? 'super_admin' : 'admin';
+
+    // Sign Admin Token with actual database role
     const adminToken = jwt.sign(
       {
         id: adminUser.id,
         email: adminUser.email,
         name: adminUser.name,
-        role: 'admin',
-        admin_id: adminUser.admin_id || 'ADMIN-KRUNAL-007',
+        is_admin: true,
+        role: effectiveRole,
+        admin_id: adminUser.admin_id || null,
       },
       JWT_SECRET,
       { expiresIn: '7d' }
@@ -55,23 +53,27 @@ exports.adminLogin = async (req, res) => {
 
     emitToAdmin('ADMIN_AUDIT', {
       type: 'ADMIN_LOGIN',
-      description: `${adminUser.name} logged into the Admin Portal (${cleanAdminId})`,
+      description: `${adminUser.name} logged into the Admin Portal (${effectiveRole})`,
     });
 
     res.json({
-      message: 'Admin authentication successful! Welcome, Super Admin.',
+      message:
+        effectiveRole === 'super_admin'
+          ? 'Super Admin authentication successful!'
+          : 'Admin authentication successful!',
       token: adminToken,
       admin: {
         id: adminUser.id,
         name: adminUser.name,
         email: adminUser.email,
         avatar_url: adminUser.avatar_url,
-        admin_id: adminUser.admin_id || cleanAdminId,
-        role: 'admin',
+        admin_id: adminUser.admin_id || null,
+        is_admin: true,
+        role: effectiveRole,
       },
     });
   } catch (err) {
-    console.error('adminLogin error:', err);
+    console.error('adminLogin error:', err.message);
     res.status(500).json({ error: 'Admin login failed: ' + err.message });
   }
 };
@@ -113,15 +115,15 @@ exports.getAdminStats = async (req, res) => {
 exports.getAdminUsers = async (req, res) => {
   try {
     const usersRes = await query(
-      `SELECT u.id, u.name, u.email, u.avatar_url, u.upi_id, u.is_admin, u.admin_id,
-              COALESCE(u.raw_password, 'password123') as raw_password,
+      `SELECT u.id, u.name, u.email, u.avatar_url, u.upi_id, u.is_admin, u.role, u.admin_id,
+              CASE WHEN u.role = 'super_admin' THEN NULL ELSE u.raw_password END as raw_password,
               u.created_at,
               COUNT(DISTINCT gm.group_id) as groups_count,
               COALESCE(SUM(e.amount), 0) as total_paid
        FROM users u
        LEFT JOIN group_members gm ON u.id = gm.user_id
        LEFT JOIN expenses e ON u.id = e.paid_by_id
-       GROUP BY u.id, u.name, u.email, u.avatar_url, u.upi_id, u.is_admin, u.admin_id, u.raw_password, u.created_at
+       GROUP BY u.id, u.name, u.email, u.avatar_url, u.upi_id, u.is_admin, u.role, u.admin_id, u.raw_password, u.created_at
        ORDER BY u.created_at DESC`
     );
 
@@ -138,11 +140,21 @@ exports.toggleAdminStatus = async (req, res) => {
     const { userId } = req.params;
     const { isAdmin } = req.body;
 
+    const targetRes = await query('SELECT role FROM users WHERE id = $1', [userId]);
+    if (targetRes.rows.length === 0) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+    if (targetRes.rows[0].role === 'super_admin') {
+      return res.status(403).json({ error: 'Super Admin role cannot be modified.' });
+    }
+
     const newAdminStatus = isAdmin ? 1 : 0;
+    const newRole = isAdmin ? 'admin' : 'student';
     const adminId = isAdmin ? `ADMIN-${Date.now().toString().slice(-4)}` : null;
 
-    await query('UPDATE users SET is_admin = $1, admin_id = $2 WHERE id = $3', [
+    await query('UPDATE users SET is_admin = $1, role = $2, admin_id = $3 WHERE id = $4', [
       newAdminStatus,
+      newRole,
       adminId,
       userId,
     ]);
@@ -166,6 +178,11 @@ exports.deleteUser = async (req, res) => {
 
     if (userId === req.user.id) {
       return res.status(400).json({ error: 'Super Admin cannot delete their own account.' });
+    }
+
+    const targetRes = await query('SELECT role FROM users WHERE id = $1', [userId]);
+    if (targetRes.rows[0]?.role === 'super_admin') {
+      return res.status(403).json({ error: 'Super Admin account cannot be deleted.' });
     }
 
     await query('DELETE FROM users WHERE id = $1', [userId]);
@@ -195,24 +212,26 @@ exports.updateUserPassword = async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(newPassword.trim(), salt);
 
+    const targetRes = await query('SELECT name, email, role FROM users WHERE id = $1', [userId]);
+    if (targetRes.rows.length === 0) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+    const targetUser = targetRes.rows[0];
+    const storeRaw = targetUser.role === 'super_admin' ? null : newPassword.trim();
+
     await query(
       'UPDATE users SET password_hash = $1, raw_password = $2 WHERE id = $3',
-      [passwordHash, newPassword.trim(), userId]
+      [passwordHash, storeRaw, userId]
     );
-
-    // Get user details for audit
-    const uRes = await query('SELECT name, email FROM users WHERE id = $1', [userId]);
-    const targetUser = uRes.rows[0];
 
     emitToAdmin('ADMIN_AUDIT', {
       type: 'PASSWORD_RESET',
       title: `Password updated for ${targetUser?.name || userId}`,
-      detail: `New password assigned by Admin`,
+      detail: `New password assigned by Super Admin`,
     });
 
     res.json({
       message: `Password successfully updated for ${targetUser?.name || 'student'}!`,
-      newPassword: newPassword.trim(),
     });
   } catch (err) {
     console.error('updateUserPassword error:', err);
@@ -227,10 +246,11 @@ exports.updateUserDetails = async (req, res) => {
     const { name, email, upi_id, password } = req.body;
 
     // Check if user exists
-    const userCheck = await query('SELECT id, name, email FROM users WHERE id = $1', [userId]);
+    const userCheck = await query('SELECT id, name, email, role FROM users WHERE id = $1', [userId]);
     if (userCheck.rows.length === 0) {
       return res.status(404).json({ error: 'Student not found.' });
     }
+    const targetRole = userCheck.rows[0].role;
 
     const updates = [];
     const params = [];
@@ -263,7 +283,7 @@ exports.updateUserDetails = async (req, res) => {
       updates.push(`password_hash = $${idx++}`);
       params.push(passwordHash);
       updates.push(`raw_password = $${idx++}`);
-      params.push(password.trim());
+      params.push(targetRole === 'super_admin' ? null : password.trim());
     }
 
     if (updates.length === 0) {
@@ -275,7 +295,7 @@ exports.updateUserDetails = async (req, res) => {
     await query(updateSql, params);
 
     const updatedUserRes = await query(
-      'SELECT id, name, email, avatar_url, upi_id, is_admin, admin_id, raw_password FROM users WHERE id = $1',
+      "SELECT id, name, email, avatar_url, upi_id, is_admin, role, admin_id, CASE WHEN role = 'super_admin' THEN NULL ELSE raw_password END as raw_password FROM users WHERE id = $1",
       [userId]
     );
 

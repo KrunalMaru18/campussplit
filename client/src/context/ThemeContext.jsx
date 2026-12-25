@@ -8,8 +8,8 @@ export function ThemeProvider({ children }) {
     if (saved === 'dark' || saved === 'light') {
       return saved;
     }
-    // Default to clean light mode unless user explicitly selects dark
-    return 'light';
+    // Default to Luxury Charcoal Black & Champagne Gold dark identity
+    return 'dark';
   });
 
   useEffect(() => {
@@ -24,8 +24,9 @@ export function ThemeProvider({ children }) {
       if (body) body.classList.remove('dark');
       root.style.colorScheme = 'light';
     }
+
     // Keep browser chrome & iOS/Android status bar color synced with active theme
-    const statusColor = theme === 'dark' ? '#1C1C33' : '#FFFFFF';
+    const statusColor = theme === 'dark' ? '#1B1B1B' : '#FFFFFF';
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
       if (!meta.hasAttribute('media')) {
         meta.setAttribute('content', statusColor);

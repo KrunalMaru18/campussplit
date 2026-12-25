@@ -43,7 +43,7 @@ export default class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-[#F7F7FC] dark:bg-[#17172B] text-[#17172B] dark:text-white font-sans">
+        <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-[#F6F3EC] dark:bg-[#141414] text-[#1B1B1B] dark:text-[#FAF7F0] font-sans">
           <div className="max-w-md w-full campus-card p-6 sm:p-8 text-center space-y-5">
             <div className="w-16 h-16 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 mx-auto flex items-center justify-center shadow-md">
               <ShieldAlert className="w-8 h-8" />
@@ -67,7 +67,7 @@ export default class ErrorBoundary extends React.Component {
             <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
               <button
                 onClick={this.handleReload}
-                className="flex-1 px-4 py-2.5 rounded-xl gradient-brand text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:opacity-95 active:scale-95 transition-all"
+                className="flex-1 px-4 py-2.5 rounded-xl gradient-brand text-[#141414] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:opacity-95 active:scale-95 transition-all"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>Reload Page</span>

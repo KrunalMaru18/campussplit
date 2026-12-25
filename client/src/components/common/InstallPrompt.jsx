@@ -73,13 +73,13 @@ export default function InstallPrompt() {
     <>
       {/* Floating Installation Banner for Mobile & Desktop */}
       <aside aria-label="Install CampusSplit App" className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] lg:bottom-6 right-3 left-3 sm:left-auto sm:right-6 sm:w-96 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
-        <div className="bg-gradient-to-r from-slate-900 to-purple-950 border border-purple-500/40 rounded-2xl p-4 shadow-2xl text-white backdrop-blur-xl relative overflow-hidden">
+        <div className="bg-gradient-to-r from-[#1B1B1B] to-[#141414] border border-[#C6A15B]/45 rounded-2xl p-4 shadow-2xl text-[#FAF7F0] backdrop-blur-xl relative overflow-hidden">
           {/* Decorative Glow */}
-          <div className="absolute -right-6 -bottom-6 w-28 h-28 bg-purple-500/20 rounded-full blur-xl pointer-events-none"></div>
+          <div className="absolute -right-6 -bottom-6 w-28 h-28 bg-gold-500/20 rounded-full blur-xl pointer-events-none"></div>
 
           <div className="flex items-start justify-between gap-3 relative z-10">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl gradient-brand flex items-center justify-center text-white shadow-lg shadow-purple-600/30 shrink-0">
+              <div className="w-10 h-10 rounded-xl gradient-brand flex items-center justify-center text-[#141414] shadow-lg shadow-gold-500/30 shrink-0">
                 <Smartphone className="w-5 h-5 text-amber-300" />
               </div>
               <div className="min-w-0">
@@ -87,7 +87,7 @@ export default function InstallPrompt() {
                   <span>Install CampusSplit App</span>
                   <span className="text-[10px] font-bold bg-amber-400 text-slate-950 px-1.5 py-0.2 rounded-full uppercase">PWA</span>
                 </h3>
-                <p className="text-xs text-purple-200/90 line-clamp-1 mt-0.5">
+                <p className="text-xs text-gold-200/90 line-clamp-1 mt-0.5">
                   1-Tap access directly from your phone home screen!
                 </p>
               </div>
@@ -105,14 +105,14 @@ export default function InstallPrompt() {
           <div className="mt-3.5 flex items-center gap-2 pt-2 border-t border-white/10 relative z-10">
             <button
               onClick={handleInstallClick}
-              className="flex-1 py-2 px-3.5 rounded-xl gradient-brand text-white font-bold text-xs shadow-md shadow-purple-600/40 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+              className="flex-1 py-2 px-3.5 rounded-xl gradient-brand text-[#141414] font-bold text-xs shadow-md shadow-gold-500/40 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5"
             >
               <Download className="w-4 h-4 stroke-[2.5]" />
               <span>{isIOS ? 'How to Install on iPhone' : 'Install App Now'}</span>
             </button>
             <button
               onClick={handleDismiss}
-              className="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-purple-200 font-semibold text-xs transition-colors"
+              className="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-gold-200 font-semibold text-xs transition-colors"
             >
               Later
             </button>
@@ -123,10 +123,10 @@ export default function InstallPrompt() {
       {/* iOS Safari 2-Step Installation Guide Modal */}
       {showIOSInstructions && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="bg-slate-900 border border-purple-500/30 rounded-3xl p-6 max-w-sm w-full shadow-2xl text-white space-y-4 relative">
+          <div className="bg-slate-900 border border-gold-500/30 rounded-3xl p-6 max-w-sm w-full shadow-2xl text-white space-y-4 relative">
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg gradient-brand flex items-center justify-center text-white">
+                <div className="w-8 h-8 rounded-lg gradient-brand flex items-center justify-center text-[#141414]">
                   <Smartphone className="w-4 h-4 text-amber-300" />
                 </div>
                 <h4 className="font-extrabold text-sm text-white">Install on iPhone / iPad</h4>
@@ -139,7 +139,7 @@ export default function InstallPrompt() {
               </button>
             </div>
 
-            <p className="text-xs text-purple-200">
+            <p className="text-xs text-gold-200">
               Apple Safari allows you to install CampusSplit directly to your iPhone Home Screen without the App Store:
             </p>
 
@@ -156,12 +156,12 @@ export default function InstallPrompt() {
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="w-7 h-7 rounded-lg bg-purple-600 text-white flex items-center justify-center font-bold shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-gold-500 text-[#141414] flex items-center justify-center font-bold shrink-0">
                   2
                 </div>
                 <div>
                   Scroll down and tap <strong className="text-white">Add to Home Screen</strong> (
-                  <PlusSquare className="w-3.5 h-3.5 inline text-purple-400 mx-0.5" />
+                  <PlusSquare className="w-3.5 h-3.5 inline text-gold-200 mx-0.5" />
                   ).
                 </div>
               </div>
@@ -169,7 +169,7 @@ export default function InstallPrompt() {
 
             <button
               onClick={() => setShowIOSInstructions(false)}
-              className="w-full py-2.5 rounded-xl gradient-brand text-white font-bold text-xs shadow-md"
+              className="w-full py-2.5 rounded-xl gradient-brand text-[#141414] font-bold text-xs shadow-md"
             >
               Got it!
             </button>

@@ -21,3 +21,10 @@ services:
       # Set to "true" once DATABASE_URL is configured in Render Dashboard -> Environment
       - key: REQUIRE_POSTGRES
         value: "false"
+      # Super Admin account bootstrap (set values privately in Render Dashboard -> Environment)
+      - key: SUPER_ADMIN_EMAIL
+        sync: false
+      - key: SUPER_ADMIN_PASSWORD
+        sync: false
+      - key: SUPER_ADMIN_NAME
+        value: "Krunal"

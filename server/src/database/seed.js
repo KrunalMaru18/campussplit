@@ -25,8 +25,8 @@ async function seed({ reset = false } = {}) {
   }
 
   const salt = await bcrypt.genSalt(10);
-  const commonPasswordHash = await bcrypt.hash('password123', salt);
-  const krunalPasswordHash = await bcrypt.hash('krunal0506', salt);
+  const demoStudentPassword = process.env.SEED_DEMO_PASSWORD || 'password123';
+  const commonPasswordHash = await bcrypt.hash(demoStudentPassword, salt);
   const isPg = getDbType() === 'postgres';
 
   const insertIgnore = (table, cols, placeholders, conflictClause) =>
@@ -34,26 +34,8 @@ async function seed({ reset = false } = {}) {
       ? `INSERT INTO ${table} (${cols}) VALUES (${placeholders}) ON CONFLICT ${conflictClause} DO NOTHING`
       : `INSERT OR IGNORE INTO ${table} (${cols}) VALUES (${placeholders})`;
 
-  // 1. Create Users (idempotent - never overwrites existing accounts)
+  // 1. Create sample student users (Super Admin is provisioned separately via SUPER_ADMIN_* env vars)
   const users = [
-    {
-      id: 'u-krunal-101',
-      name: 'Krunal',
-      email: 'krunal@campus.edu',
-      password_hash: krunalPasswordHash,
-      raw_password: 'krunal0506',
-      avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
-      upi_id: 'krunal@okaxis',
-    },
-    {
-      id: 'u-krunal-gmail',
-      name: 'Krunal Maru',
-      email: 'krunal@gmail.com',
-      password_hash: krunalPasswordHash,
-      raw_password: 'krunal0506',
-      avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
-      upi_id: 'krunal@okaxis',
-    },
     {
       id: 'u-aarav-102',
       name: 'Aarav Sharma',
@@ -89,17 +71,14 @@ async function seed({ reset = false } = {}) {
   ];
 
   for (const u of users) {
-    const isAdmin = u.id === 'u-krunal-101' || u.id === 'u-krunal-gmail' ? 1 : 0;
-    const adminId = isAdmin ? 'ADMIN-KRUNAL-007' : null;
-    const rawPass = u.raw_password || 'password123';
     await query(
       insertIgnore(
         'users',
-        'id, name, email, password_hash, raw_password, avatar_url, upi_id, is_admin, admin_id',
-        '$1, $2, $3, $4, $5, $6, $7, $8, $9',
+        'id, name, email, password_hash, raw_password, avatar_url, upi_id, is_admin, role, admin_id',
+        '$1, $2, $3, $4, $5, $6, $7, $8, $9, $10',
         '(id)'
       ),
-      [u.id, u.name, u.email, u.password_hash, rawPass, u.avatar_url, u.upi_id, isAdmin, adminId]
+      [u.id, u.name, u.email, u.password_hash, demoStudentPassword, u.avatar_url, u.upi_id, 0, 'student', null]
     );
   }
   console.log(`[SEED] Ensured ${users.length} sample users exist.`);
@@ -112,8 +91,8 @@ async function seed({ reset = false } = {}) {
       description: 'Hostel grocery, electricity, wifi, and cleaning bills',
       category: 'Hostel',
       invite_code: 'ROOM302',
-      created_by: 'u-krunal-101',
-      members: ['u-krunal-101', 'u-aarav-102', 'u-rohan-104'],
+      created_by: 'u-aarav-102',
+      members: ['u-aarav-102', 'u-rohan-104'],
     },
     {
       id: 'g-goa-trip',
@@ -121,8 +100,8 @@ async function seed({ reset = false } = {}) {
       description: 'Sem break road trip - fuel, beach villa, water sports & cafe',
       category: 'Trip',
       invite_code: 'GOA2026',
-      created_by: 'u-krunal-101',
-      members: ['u-krunal-101', 'u-aarav-102', 'u-priya-103', 'u-rohan-104', 'u-sneha-105'],
+      created_by: 'u-aarav-102',
+      members: ['u-aarav-102', 'u-priya-103', 'u-rohan-104', 'u-sneha-105'],
     },
     {
       id: 'g-canteen-squad',
@@ -131,7 +110,7 @@ async function seed({ reset = false } = {}) {
       category: 'Food',
       invite_code: 'CHAI100',
       created_by: 'u-priya-103',
-      members: ['u-krunal-101', 'u-priya-103', 'u-sneha-105'],
+      members: ['u-priya-103', 'u-sneha-105'],
     },
     {
       id: 'g-birthday-bash',
@@ -140,7 +119,7 @@ async function seed({ reset = false } = {}) {
       category: 'Celebration',
       invite_code: 'BDAYBASH',
       created_by: 'u-rohan-104',
-      members: ['u-krunal-101', 'u-aarav-102', 'u-priya-103', 'u-rohan-104'],
+      members: ['u-aarav-102', 'u-priya-103', 'u-rohan-104'],
     },
   ];
 

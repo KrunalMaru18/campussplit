@@ -13,14 +13,10 @@ export default function Navbar({ onOpenAddExpense, title = 'Dashboard' }) {
   const { isDark, toggleTheme } = useTheme();
 
   const isKrunalOrAdmin =
-    user?.is_admin ||
-    ['krunal@campus.edu', 'krunal@gmail.com', 'marukrunal.study@gmail.com', 'krunalmaru@gmail.com'].includes(
-      user?.email?.toLowerCase()
-    ) ||
-    user?.email?.toLowerCase().startsWith('krunal');
+    user?.role === 'super_admin' || user?.role === 'admin' || Boolean(user?.is_admin);
 
   return (
-    <header className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 bg-white/95 dark:bg-[#1C1C33]/95 backdrop-blur-md border-b border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)] app-header-safe flex items-center justify-between gap-2 transition-colors duration-200">
+    <header className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 bg-white/95 dark:bg-[#1B1B1B]/95 backdrop-blur-md border-b border-[#E5DEC9] dark:border-[#39352D] app-header-safe flex items-center justify-between gap-2 transition-colors duration-200">
       <div className="flex items-center gap-2 sm:gap-4 min-w-0">
         {/* Mobile Brand Logo */}
         <NavLink to="/dashboard" className="lg:hidden flex items-center min-w-0 shrink-0">
@@ -29,7 +25,7 @@ export default function Navbar({ onOpenAddExpense, title = 'Dashboard' }) {
 
         {/* Desktop Page Title & Real-Time Sync Indicator */}
         <div className="hidden lg:flex items-center gap-3.5">
-          <h1 className="text-xl font-black text-[#17172B] dark:text-white tracking-tight">
+          <h1 className="text-xl font-black text-[#1B1B1B] dark:text-[#FAF7F0] tracking-tight">
             {title || 'Dashboard'}
           </h1>
 
@@ -38,7 +34,7 @@ export default function Navbar({ onOpenAddExpense, title = 'Dashboard' }) {
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
               isConnected
                 ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60'
-                : 'bg-slate-100 dark:bg-[#29294D] text-slate-600 dark:text-[#A5A4BF] border-slate-200 dark:border-[#3B3B66]'
+                : 'bg-slate-100 dark:bg-[#2B2B2B] text-slate-600 dark:text-[#A9A49A] border-slate-200 dark:border-[#39352D]'
             }`}
           >
             <span
@@ -56,18 +52,18 @@ export default function Navbar({ onOpenAddExpense, title = 'Dashboard' }) {
         <button
           type="button"
           onClick={toggleTheme}
-          className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#F0EFF9] dark:bg-[#29294D] text-[#17172B] dark:text-amber-400 hover:bg-[#E4E2F6] dark:hover:bg-[#33335C] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.2)] transition-all shadow-sm flex items-center justify-center shrink-0"
+          className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#EFEAE0] dark:bg-[#2B2B2B] text-[#141414] dark:text-amber-400 hover:bg-[#E7E0D1] dark:hover:bg-[#33312B] border border-[#E6CB91] dark:border-[#39352D] transition-all shadow-sm flex items-center justify-center shrink-0"
           title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           aria-label="Toggle theme"
         >
-          {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#6654D9]" />}
+          {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#C6A15B]" />}
         </button>
 
         {/* Admin Site Button for Krunal / Super Admin */}
         {isKrunalOrAdmin && (
           <NavLink
             to="/admin"
-            className="flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-amber-500/15 via-[#6654D9]/15 to-transparent hover:from-amber-500/25 text-amber-700 dark:text-amber-300 font-extrabold text-xs border border-amber-500/40 shadow-sm transition-all shrink-0"
+            className="flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-amber-500/15 via-[#C6A15B]/15 to-transparent hover:from-amber-500/25 text-amber-700 dark:text-amber-300 font-extrabold text-xs border border-amber-500/40 shadow-sm transition-all shrink-0"
             title="Open Admin Site"
             aria-label="Open Admin Site"
           >
@@ -79,7 +75,7 @@ export default function Navbar({ onOpenAddExpense, title = 'Dashboard' }) {
         {/* Quick Add Expense button (hidden on mobile where MobileNav center + handles it smoothly, shown sm+) */}
         <button
           onClick={onOpenAddExpense}
-          className="hidden sm:flex items-center gap-1.5 h-9 px-3.5 rounded-xl gradient-brand text-white font-bold text-xs sm:text-sm shadow-md shadow-[#6654D9]/25 hover:brightness-105 active:scale-95 transition-all shrink-0"
+          className="hidden sm:flex items-center gap-1.5 h-9 px-3.5 rounded-xl gradient-brand text-[#141414] font-bold text-xs sm:text-sm shadow-md shadow-[#C6A15B]/25 hover:brightness-105 active:scale-95 transition-all shrink-0"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>Add Expense</span>
@@ -91,14 +87,14 @@ export default function Navbar({ onOpenAddExpense, title = 'Dashboard' }) {
             <img
               src={user.avatar_url}
               alt={user.name}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-2 ring-[#6654D9]/30 dark:ring-[#917FF2]/40 group-hover:ring-[#6654D9] transition-all"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-2 ring-[#C6A15B]/30 dark:ring-[#E6CB91]/40 group-hover:ring-[#C6A15B] transition-all"
             />
           ) : (
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#6654D9] text-white font-bold text-xs flex items-center justify-center ring-2 ring-[#6654D9]/30">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#C6A15B] text-[#141414] font-bold text-xs flex items-center justify-center ring-2 ring-[#C6A15B]/30">
               {getInitials(user?.name)}
             </div>
           )}
-          <span className="hidden md:inline text-xs font-bold text-[#17172B] dark:text-[#DCD6FF] group-hover:text-[#6654D9] transition-colors max-w-[110px] truncate">
+          <span className="hidden md:inline text-xs font-bold text-[#141414] dark:text-[#E6CB91] group-hover:text-[#C6A15B] transition-colors max-w-[110px] truncate">
             {user?.name || 'Student'}
           </span>
         </NavLink>

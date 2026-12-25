@@ -93,7 +93,7 @@ export default function SettleUpModal({
           particleCount: 80,
           spread: 70,
           origin: { y: 0.6 },
-          colors: ['#6654D9', '#10B981', '#917FF2', '#F59E0B'],
+          colors: ['#C6A15B', '#34D399', '#E6CB91', '#F59E0B'],
         });
       } catch (e) {
         // confetti fallback
@@ -111,7 +111,7 @@ export default function SettleUpModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-[#21213E] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.2)] overflow-hidden transition-all">
+      <div className="relative w-full max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-[#242424] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#E5DEC9] dark:border-[#39352D] overflow-hidden animate-modal-up">
         {/* Header */}
         <div className="gradient-emerald px-4 py-4 sm:p-5 text-white flex items-center justify-between shrink-0">
           <div className="min-w-0 pr-2">
@@ -143,7 +143,7 @@ export default function SettleUpModal({
           )}
 
           {/* Visual Transfer Pill */}
-          <div className="bg-[#F0EFF9]/80 dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.2)] rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div className="bg-[#EFEAE0]/85 dark:bg-[#1B1B1B] border border-[#E6CB91] dark:border-[#39352D] rounded-2xl p-3.5 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               {payer?.avatar_url ? (
                 <img src={payer.avatar_url} className="w-8 h-8 rounded-full object-cover shrink-0 ring-2 ring-emerald-500/30" />
@@ -153,8 +153,8 @@ export default function SettleUpModal({
                 </div>
               )}
               <div className="min-w-0">
-                <span className="text-[10px] uppercase font-black text-[#7E7D9C] block tracking-wider">Payer</span>
-                <span className="text-xs font-black text-[#17172B] dark:text-white truncate block">
+                <span className="text-[10px] uppercase font-black text-[#A9A49A] block tracking-wider">Payer</span>
+                <span className="text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] truncate block">
                   {payer?.name} {payer?.id === user?.id ? '(You)' : ''}
                 </span>
               </div>
@@ -167,8 +167,8 @@ export default function SettleUpModal({
 
             <div className="flex items-center gap-2.5 min-w-0 text-right">
               <div className="min-w-0">
-                <span className="text-[10px] uppercase font-black text-[#7E7D9C] block tracking-wider">Receiver</span>
-                <span className="text-xs font-black text-[#17172B] dark:text-white truncate block">
+                <span className="text-[10px] uppercase font-black text-[#A9A49A] block tracking-wider">Receiver</span>
+                <span className="text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] truncate block">
                   {receiver?.name} {receiver?.id === user?.id ? '(You)' : ''}
                 </span>
               </div>
@@ -185,13 +185,13 @@ export default function SettleUpModal({
           {/* Selectors for Payer and Receiver */}
           <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
                 Who Paid?
               </label>
               <select
                 value={payerId}
                 onChange={(e) => setPayerId(e.target.value)}
-                className="w-full px-3 py-2 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-xs font-bold text-[#17172B] dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-xs font-bold text-[#1B1B1B] dark:text-[#FAF7F0] focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 {members.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -201,13 +201,13 @@ export default function SettleUpModal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
                 Who Received?
               </label>
               <select
                 value={receiverId}
                 onChange={(e) => setReceiverId(e.target.value)}
-                className="w-full px-3 py-2 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-xs font-bold text-[#17172B] dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-xs font-bold text-[#1B1B1B] dark:text-[#FAF7F0] focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 {members.map((m) => (
                   <option key={m.id} value={m.id} disabled={m.id === payerId}>
@@ -220,7 +220,7 @@ export default function SettleUpModal({
 
           {/* Amount Input */}
           <div>
-            <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
               Settlement Amount (₹ INR)
             </label>
             <div className="relative">
@@ -233,14 +233,14 @@ export default function SettleUpModal({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 required
-                className="w-full pl-8 pr-3.5 py-2.5 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-base font-black text-[#17172B] dark:text-white placeholder-[#7E7D9C] focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full pl-8 pr-3.5 py-2.5 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-base font-black text-[#1B1B1B] dark:text-[#FAF7F0] placeholder-[#A9A49A] focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
           </div>
 
           {/* Payment Method Selector */}
           <div>
-            <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
               Payment Method
             </label>
             <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
@@ -250,7 +250,7 @@ export default function SettleUpModal({
                 className={`py-2.5 px-1.5 sm:px-3 rounded-xl border flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold transition-all ${
                   paymentMethod === 'UPI'
                     ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-200 shadow-sm'
-                    : 'bg-white dark:bg-[#17172B] border-[#DCD6FF] dark:border-[rgba(145,127,242,0.2)] text-[#636280] dark:text-[#A5A4BF]'
+                    : 'bg-white dark:bg-[#141414] border-[#E6CB91] dark:border-[#39352D] text-[#A9A49A] dark:text-[#A9A49A]'
                 }`}
               >
                 <Smartphone className="w-3.5 h-3.5" />
@@ -262,7 +262,7 @@ export default function SettleUpModal({
                 className={`py-2 px-3 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-bold transition-all ${
                   paymentMethod === 'Cash'
                     ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-200 shadow-sm'
-                    : 'bg-white dark:bg-[#17172B] border-[#DCD6FF] dark:border-[rgba(145,127,242,0.2)] text-[#636280] dark:text-[#A5A4BF]'
+                    : 'bg-white dark:bg-[#141414] border-[#E6CB91] dark:border-[#39352D] text-[#A9A49A] dark:text-[#A9A49A]'
                 }`}
               >
                 <Banknote className="w-3.5 h-3.5" />
@@ -274,7 +274,7 @@ export default function SettleUpModal({
                 className={`py-2 px-3 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-bold transition-all ${
                   paymentMethod === 'Other'
                     ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-200 shadow-sm'
-                    : 'bg-white dark:bg-[#17172B] border-[#DCD6FF] dark:border-[rgba(145,127,242,0.2)] text-[#636280] dark:text-[#A5A4BF]'
+                    : 'bg-white dark:bg-[#141414] border-[#E6CB91] dark:border-[#39352D] text-[#A9A49A] dark:text-[#A9A49A]'
                 }`}
               >
                 <span>Other</span>
@@ -284,15 +284,15 @@ export default function SettleUpModal({
 
           {/* UPI Helper Card if UPI is selected */}
           {paymentMethod === 'UPI' && receiver && (
-            <div className="p-3.5 bg-[#6654D9]/10 dark:bg-[#6654D9]/20 border border-[#6654D9]/30 rounded-2xl space-y-2">
+            <div className="p-3.5 bg-[#C6A15B]/10 dark:bg-[#C6A15B]/20 border border-[#C6A15B]/30 rounded-2xl space-y-2">
               <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-[#6654D9] dark:text-[#DCD6FF]">
+                <span className="text-[#C6A15B] dark:text-[#E6CB91]">
                   {receiver.name}'s UPI ID:
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyUpi}
-                  className="flex items-center gap-1 text-[11px] font-black text-[#6654D9] dark:text-[#DCD6FF] bg-white dark:bg-[#21213E] px-2.5 py-0.5 rounded-lg border border-[#6654D9]/30 shadow-sm transition-colors"
+                  className="flex items-center gap-1 text-[11px] font-black text-[#C6A15B] dark:text-[#E6CB91] bg-white dark:bg-[#242424] px-2.5 py-0.5 rounded-lg border border-[#C6A15B]/30 shadow-sm transition-colors"
                 >
                   {copiedUpi ? (
                     <>
@@ -307,11 +307,11 @@ export default function SettleUpModal({
                   )}
                 </button>
               </div>
-              <div className="font-mono text-xs text-[#17172B] dark:text-white font-bold bg-white dark:bg-[#21213E] p-2.5 rounded-xl border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.2)] flex items-center justify-between">
+              <div className="font-mono text-xs text-[#1B1B1B] dark:text-[#FAF7F0] font-bold bg-white dark:bg-[#242424] p-2.5 rounded-xl border border-[#E6CB91] dark:border-[#39352D] flex items-center justify-between">
                 <span>{receiverUpi}</span>
                 <a
                   href={`upi://pay?pa=${receiverUpi}&pn=${encodeURIComponent(receiver.name)}&am=${amount || 0}&cu=INR`}
-                  className="text-[10px] text-[#6654D9] dark:text-[#917FF2] font-black hover:underline flex items-center gap-1"
+                  className="text-[10px] text-[#C6A15B] dark:text-[#E6CB91] font-black hover:underline flex items-center gap-1"
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -325,18 +325,18 @@ export default function SettleUpModal({
           {/* Date & Note Grid */}
           <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
                 Date
               </label>
               <input
                 type="date"
                 value={settlementDate}
                 onChange={(e) => setSettlementDate(e.target.value)}
-                className="w-full px-3 py-2 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-xs font-semibold text-[#17172B] dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-xs font-semibold text-[#1B1B1B] dark:text-[#FAF7F0] focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
                 Ref / Txn ID
               </label>
               <input
@@ -344,17 +344,17 @@ export default function SettleUpModal({
                 placeholder="e.g. UPI Ref #7891"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-2 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-xs font-semibold text-[#17172B] dark:text-white placeholder-[#7E7D9C] focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-xs font-semibold text-[#1B1B1B] dark:text-[#FAF7F0] placeholder-[#A9A49A] focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
           </div>
 
           {/* Submit Buttons */}
-          <div className="pt-3 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3 border-t border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)]">
+          <div className="pt-3 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3 border-t border-[#E5DEC9] dark:border-[#39352D]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.3)] text-[#636280] dark:text-[#A5A4BF] font-bold text-xs hover:bg-[#F0EFF9] dark:hover:bg-[#17172B] transition-colors min-h-[42px]"
+              className="px-4 py-2.5 rounded-xl border border-[#E6CB91] dark:border-[rgba(198,161,91,0.35)] text-[#A9A49A] dark:text-[#A9A49A] font-bold text-xs hover:bg-[#EFEAE0] dark:hover:bg-[#2B2B2B] transition-colors min-h-[42px]"
             >
               Cancel
             </button>

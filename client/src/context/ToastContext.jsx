@@ -46,7 +46,7 @@ export function ToastProvider({ children }) {
             <div className="flex items-center gap-2.5">
               {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
               {t.type === 'error' && <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />}
-              {t.type === 'info' && <Info className="w-4 h-4 text-purple-400 shrink-0" />}
+              {t.type === 'info' && <Info className="w-4 h-4 text-gold-200 shrink-0" />}
               <span>{t.message}</span>
             </div>
             <button

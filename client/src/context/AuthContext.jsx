@@ -3,6 +3,14 @@ import { authApi, setAuthToken } from '../services/api';
 
 const AuthContext = createContext(null);
 
+function isPrivilegedUser(userObj) {
+  return (
+    userObj?.role === 'super_admin' ||
+    userObj?.role === 'admin' ||
+    Boolean(userObj?.is_admin)
+  );
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
@@ -22,17 +30,30 @@ export function AuthProvider({ children }) {
   });
   const [loading, setLoading] = useState(true);
 
+  const clearAllSessions = () => {
+    setUser(null);
+    setToken(null);
+    setAuthToken(null);
+    localStorage.removeItem('campussplit_user');
+    localStorage.removeItem('campussplit_token');
+    localStorage.removeItem('campussplit_admin_token');
+    localStorage.removeItem('campussplit_admin_user');
+  };
+
   useEffect(() => {
     let isMounted = true;
 
     async function verifyUser() {
-      const storedToken = localStorage.getItem('campussplit_token') || localStorage.getItem('campussplit_admin_token');
+      const storedToken =
+        localStorage.getItem('campussplit_token') ||
+        localStorage.getItem('campussplit_admin_token');
+
       if (storedToken) {
         try {
           if (!localStorage.getItem('campussplit_token')) {
             localStorage.setItem('campussplit_token', storedToken);
           }
-          // Timeout verification after 6s so offline/slow network doesn't trap the user
+
           const verifyPromise = authApi.getMe();
           const timeoutPromise = new Promise((_, reject) =>
             setTimeout(() => reject(new Error('Auth verify timeout')), 6000)
@@ -43,37 +64,29 @@ export function AuthProvider({ children }) {
             setUser(res.user);
             localStorage.setItem('campussplit_user', JSON.stringify(res.user));
 
-            // Auto-sync Admin credentials if user is Super Admin
-            const isSuper =
-              res.user.is_admin ||
-              ['krunal@campus.edu', 'krunal@gmail.com', 'marukrunal.study@gmail.com', 'krunalmaru@gmail.com'].includes(
-                res.user.email?.toLowerCase()
-              ) ||
-              res.user.email?.toLowerCase().startsWith('krunal');
-
-            if (isSuper) {
-              if (!localStorage.getItem('campussplit_admin_token')) {
-                localStorage.setItem('campussplit_admin_token', storedToken);
-              }
-              if (!localStorage.getItem('campussplit_admin_user')) {
-                localStorage.setItem(
-                  'campussplit_admin_user',
-                  JSON.stringify({
-                    id: res.user.id,
-                    name: res.user.name || 'Krunal',
-                    email: res.user.email,
-                    admin_id: res.user.admin_id || 'ADMIN-KRUNAL-007',
-                    role: 'admin',
-                  })
-                );
-              }
+            if (isPrivilegedUser(res.user)) {
+              localStorage.setItem('campussplit_admin_token', storedToken);
+              localStorage.setItem(
+                'campussplit_admin_user',
+                JSON.stringify({
+                  id: res.user.id,
+                  name: res.user.name,
+                  email: res.user.email,
+                  admin_id: res.user.admin_id || null,
+                  role: res.user.role,
+                  is_admin: true,
+                })
+              );
+            } else {
+              localStorage.removeItem('campussplit_admin_token');
+              localStorage.removeItem('campussplit_admin_user');
             }
           }
         } catch (err) {
           console.warn('Session verification notice:', err.message);
-          // If network error/timeout, keep cached user session so offline PWA still works
-          if (!err.isNetworkError && err.status === 401) {
-            logout();
+          // Clear expired/invalid sessions; keep cached user only for offline/network errors
+          if (!err.isNetworkError && (err.status === 401 || err.status === 403)) {
+            if (isMounted) clearAllSessions();
           }
         }
       }
@@ -83,7 +96,7 @@ export function AuthProvider({ children }) {
     verifyUser();
 
     const handleAuthLogout = () => {
-      logout();
+      clearAllSessions();
     };
     window.addEventListener('auth-logout', handleAuthLogout);
     return () => {
@@ -93,45 +106,36 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (email, password) => {
+    // Always clear any prior user/admin tokens before establishing a fresh session
+    clearAllSessions();
+
     const data = await authApi.login({ email, password });
     setUser(data.user);
     setToken(data.token);
     setAuthToken(data.token);
     localStorage.setItem('campussplit_user', JSON.stringify(data.user));
 
-    // Auto-prepare admin session for Krunal / Super Admin
-    const isSuper =
-      data.user?.is_admin ||
-      ['krunal@campus.edu', 'krunal@gmail.com', 'marukrunal.study@gmail.com', 'krunalmaru@gmail.com'].includes(
-        data.user?.email?.toLowerCase()
-      ) ||
-      data.user?.email?.toLowerCase().startsWith('krunal');
-
-    if (isSuper) {
+    if (isPrivilegedUser(data.user)) {
       localStorage.setItem('campussplit_admin_token', data.token);
       localStorage.setItem(
         'campussplit_admin_user',
         JSON.stringify({
           id: data.user.id,
-          name: data.user.name || 'Krunal',
+          name: data.user.name,
           email: data.user.email,
-          admin_id: data.user.admin_id || 'ADMIN-KRUNAL-007',
-          role: 'admin',
+          admin_id: data.user.admin_id || null,
+          role: data.user.role,
+          is_admin: true,
         })
       );
-    } else {
-      // Clear any previous admin token on this browser so requests never leak across accounts
-      localStorage.removeItem('campussplit_admin_token');
-      localStorage.removeItem('campussplit_admin_user');
     }
 
     return data.user;
   };
 
   const register = async (userData) => {
+    clearAllSessions();
     const data = await authApi.register(userData);
-    localStorage.removeItem('campussplit_admin_token');
-    localStorage.removeItem('campussplit_admin_user');
     setUser(data.user);
     setToken(data.token);
     setAuthToken(data.token);
@@ -140,18 +144,26 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
-    setUser(null);
-    setToken(null);
-    setAuthToken(null);
-    localStorage.removeItem('campussplit_user');
-    localStorage.removeItem('campussplit_admin_token');
-    localStorage.removeItem('campussplit_admin_user');
+    clearAllSessions();
   };
 
   const setAuthSession = (userData, userToken) => {
-    if (!userData?.is_admin) {
+    if (!isPrivilegedUser(userData)) {
       localStorage.removeItem('campussplit_admin_token');
       localStorage.removeItem('campussplit_admin_user');
+    } else {
+      localStorage.setItem('campussplit_admin_token', userToken);
+      localStorage.setItem(
+        'campussplit_admin_user',
+        JSON.stringify({
+          id: userData.id,
+          name: userData.name,
+          email: userData.email,
+          admin_id: userData.admin_id || null,
+          role: userData.role,
+          is_admin: true,
+        })
+      );
     }
     setUser(userData);
     setToken(userToken);

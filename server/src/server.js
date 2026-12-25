@@ -5,7 +5,7 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 dotenv.config();
 
-const { initDbClient, createTables, query, checkDatabaseHealth, closeDb, getDbType, isPersistentDb } = require('./config/db');
+const { initDbClient, createTables, ensureSuperAdmin, query, checkDatabaseHealth, closeDb, getDbType, isPersistentDb } = require('./config/db');
 const { seed } = require('./database/seed');
 const { initSocket } = require('./config/socket');
 
@@ -142,6 +142,7 @@ async function start() {
   try {
     await initDbClient();
     await createTables();
+    await ensureSuperAdmin();
 
     const checkUsers = await query('SELECT COUNT(*) as count FROM users');
     const userCount = Number(checkUsers.rows[0]?.count || checkUsers.rows[0]?.['count(*)'] || 0);

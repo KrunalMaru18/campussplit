@@ -66,16 +66,16 @@ export default function Signup() {
   };
 
   return (
-    <div className="min-h-screen min-h-dvh flex flex-col justify-center app-auth-safe sm:px-6 lg:px-8 bg-[#F7F7FC] dark:bg-[#17172B] text-[#17172B] dark:text-white transition-colors duration-200 relative overflow-x-clip">
+    <div className="min-h-screen min-h-dvh flex flex-col justify-center app-auth-safe sm:px-6 lg:px-8 bg-[#F6F3EC] dark:bg-[#141414] text-[#1B1B1B] dark:text-[#FAF7F0] transition-colors duration-200 relative overflow-x-clip">
       {/* Top right theme toggle */}
       <div className="absolute app-auth-toggle-safe sm:right-6">
         <button
           type="button"
           onClick={toggleTheme}
-          className="p-2.5 rounded-xl bg-white dark:bg-[#21213E] border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.2)] text-[#17172B] dark:text-amber-400 hover:bg-[#F0EFF9] dark:hover:bg-[#29294D] shadow-sm transition-all"
+          className="p-2.5 rounded-xl bg-white dark:bg-[#242424] border border-[#E5DEC9] dark:border-[#39352D] text-[#141414] dark:text-amber-400 hover:bg-[#EFEAE0] dark:hover:bg-[#2B2B2B] shadow-sm transition-all"
           title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
         >
-          {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#6654D9]" />}
+          {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#C6A15B]" />}
         </button>
       </div>
 
@@ -83,10 +83,10 @@ export default function Signup() {
         <div className="flex justify-center">
           <BrandLogo size="lg" showText={false} />
         </div>
-        <h1 className="text-[clamp(1.6rem,6vw,1.875rem)] font-black text-[#17172B] dark:text-white tracking-tight">
-          Join <span className="text-[#6654D9] dark:text-[#917FF2]">CampusSplit</span>
+        <h1 className="text-[clamp(1.6rem,6vw,1.875rem)] font-black text-[#1B1B1B] dark:text-[#FAF7F0] tracking-tight">
+          Join <span className="text-[#C6A15B] dark:text-[#E6CB91]">CampusSplit</span>
         </h1>
-        <p className="text-xs sm:text-sm text-[#7E7D9C] dark:text-[#A5A4BF] font-semibold">
+        <p className="text-xs sm:text-sm text-[#A9A49A] dark:text-[#A9A49A] font-semibold">
           Create an account to start sharing expenses seamlessly
         </p>
       </div>
@@ -103,7 +103,7 @@ export default function Signup() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Avatar Selector */}
             <div>
-              <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-2">
+              <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-2">
                 Choose Profile Avatar
               </label>
               <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2.5">
@@ -114,7 +114,7 @@ export default function Signup() {
                     onClick={() => setSelectedAvatar(url)}
                     className={`relative rounded-full transition-transform ${
                       selectedAvatar === url
-                        ? 'ring-3 ring-[#6654D9] scale-110 shadow-md'
+                        ? 'ring-3 ring-[#C6A15B] scale-110 shadow-md'
                         : 'opacity-70 hover:opacity-100 hover:scale-105'
                     }`}
                   >
@@ -124,7 +124,7 @@ export default function Signup() {
                       className="w-10 h-10 rounded-full object-cover"
                     />
                     {selectedAvatar === url && (
-                      <div className="absolute inset-0 bg-[#6654D9]/25 rounded-full flex items-center justify-center">
+                      <div className="absolute inset-0 bg-[#C6A15B]/25 rounded-full flex items-center justify-center">
                         <Check className="w-4 h-4 text-white stroke-[3]" />
                       </div>
                     )}
@@ -134,28 +134,28 @@ export default function Signup() {
             </div>
 
             <div>
-              <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
                 Full Name
               </label>
               <div className="relative">
-                <User className="absolute left-3.5 top-3 w-4 h-4 text-[#7E7D9C]" />
+                <User className="absolute left-3.5 top-3 w-4 h-4 text-[#A9A49A]" />
                 <input
                   type="text"
                   placeholder="e.g. Krunal Maru"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-sm text-[#17172B] dark:text-white placeholder-[#7E7D9C] font-semibold"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-sm text-[#1B1B1B] dark:text-[#FAF7F0] placeholder-[#A9A49A] font-semibold"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 w-4 h-4 text-[#7E7D9C]" />
+                <Mail className="absolute left-3.5 top-3 w-4 h-4 text-[#A9A49A]" />
                 <input
                   type="email"
                   placeholder="student@campus.edu"
@@ -165,17 +165,17 @@ export default function Signup() {
                   autoCorrect="off"
                   spellCheck="false"
                   required
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-sm text-[#17172B] dark:text-white placeholder-[#7E7D9C] font-semibold"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-sm text-[#1B1B1B] dark:text-[#FAF7F0] placeholder-[#A9A49A] font-semibold"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 w-4 h-4 text-[#7E7D9C]" />
+                <Lock className="absolute left-3.5 top-3 w-4 h-4 text-[#A9A49A]" />
                 <input
                   type="password"
                   placeholder="At least 6 characters"
@@ -185,23 +185,23 @@ export default function Signup() {
                   autoCorrect="off"
                   spellCheck="false"
                   required
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-sm text-[#17172B] dark:text-white placeholder-[#7E7D9C] font-semibold"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-sm text-[#1B1B1B] dark:text-[#FAF7F0] placeholder-[#A9A49A] font-semibold"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-black text-[#1B1B1B] dark:text-[#FAF7F0] uppercase tracking-wider mb-1.5">
                 UPI ID (Optional – For receiving settlements)
               </label>
               <div className="relative">
-                <Smartphone className="absolute left-3.5 top-3 w-4 h-4 text-[#7E7D9C]" />
+                <Smartphone className="absolute left-3.5 top-3 w-4 h-4 text-[#A9A49A]" />
                 <input
                   type="text"
                   placeholder="yourname@okhdfcbank"
                   value={upiId}
                   onChange={(e) => setUpiId(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-white dark:bg-[#17172B] border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.25)] rounded-xl text-sm text-[#17172B] dark:text-white placeholder-[#7E7D9C] font-semibold"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-white dark:bg-[#141414] border border-[#E6CB91] dark:border-[#39352D] rounded-xl text-sm text-[#1B1B1B] dark:text-[#FAF7F0] placeholder-[#A9A49A] font-semibold"
                 />
               </div>
             </div>
@@ -209,18 +209,18 @@ export default function Signup() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl gradient-brand text-white font-black text-sm shadow-lg shadow-[#6654D9]/30 hover:brightness-105 active:scale-95 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl gradient-brand text-[#141414] font-black text-sm shadow-lg shadow-[#C6A15B]/30 hover:brightness-105 active:scale-95 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
             >
               {loading ? <span>Creating account...</span> : <span>Create Account</span>}
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
             </button>
           </form>
 
-          <div className="text-center text-xs text-[#7E7D9C] dark:text-[#A5A4BF] pt-2 border-t border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)] font-semibold">
+          <div className="text-center text-xs text-[#A9A49A] dark:text-[#A9A49A] pt-2 border-t border-[#E5DEC9] dark:border-[#39352D] font-semibold">
             Already have an account?{' '}
             <NavLink
               to="/login"
-              className="font-black text-[#6654D9] dark:text-[#917FF2] hover:underline"
+              className="font-black text-[#C6A15B] dark:text-[#E6CB91] hover:underline"
             >
               Sign In
             </NavLink>

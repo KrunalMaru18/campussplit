@@ -1,21 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c3aed' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8'/><path d='M12 18V6'/></svg>" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>CampusSplit – Spend Together, Split Smartly</title>
+    <title>CampusSplit – Split Smart. Stay Together.</title>
     <meta name="description" content="Group expense tracking, smart bill splitting and instant debt simplification for college students." />
 
     <!-- PWA & Mobile Web App Meta -->
     <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1C1C33" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#1B1B1B" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="CampusSplit" />
     <meta name="application-name" content="CampusSplit" />
 
@@ -24,9 +22,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-[#F7F7FC] dark:bg-[#17172B] text-[#17172B] dark:text-white antialiased selection:bg-[#6654D9] selection:text-white">
+  <body class="bg-[#141414] text-[#FAF7F0] antialiased selection:bg-[#C6A15B] selection:text-[#141414]">
     <div id="root">
-      <!-- Instant Pre-React Loading Shell (Prevents Blank White Screen on Mobile) -->
+      <!-- Instant Pre-React Charcoal & Champagne Gold Shell (Prevents Blank Screen) -->
       <style>
         .cs-initial-loader {
           min-height: 100vh;
@@ -35,46 +33,40 @@
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          background: #F7F7FC;
+          background: #141414;
           font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-          color: #17172B;
+          color: #FAF7F0;
           padding: calc(env(safe-area-inset-top, 0px) + 24px) calc(env(safe-area-inset-right, 0px) + 24px) calc(env(safe-area-inset-bottom, 0px) + 24px) calc(env(safe-area-inset-left, 0px) + 24px);
           text-align: center;
           position: relative;
           overflow: hidden;
         }
-        @media (prefers-color-scheme: dark) {
-          .cs-initial-loader {
-            background: #17172B;
-            color: #FFFFFF;
-          }
-        }
         .cs-ambient-glow {
           position: absolute;
-          width: 320px;
-          height: 320px;
+          width: 340px;
+          height: 340px;
           border-radius: 50%;
-          background: radial-gradient(circle, rgba(102, 84, 217, 0.25) 0%, rgba(145, 127, 242, 0) 70%);
+          background: radial-gradient(circle, rgba(198, 161, 91, 0.2) 0%, rgba(20, 20, 20, 0) 70%);
           filter: blur(40px);
           pointer-events: none;
         }
         .cs-logo-box {
           position: relative;
-          width: 80px;
-          height: 80px;
+          width: 82px;
+          height: 82px;
           border-radius: 24px;
-          background: linear-gradient(135deg, #6654D9 0%, #7B69E8 50%, #917FF2 100%);
+          background: linear-gradient(135deg, #2B2B2B 0%, #1B1B1B 55%, #141414 100%);
           display: flex;
           align-items: center;
           justify-content: center;
-          box-shadow: 0 16px 36px -8px rgba(102, 84, 217, 0.55);
-          margin-bottom: 20px;
-          border: 1px solid rgba(255, 255, 255, 0.2);
-          animation: cs-breathe 2.4s ease-in-out infinite;
+          box-shadow: 0 0 34px -6px rgba(198, 161, 91, 0.4);
+          margin-bottom: 22px;
+          border: 1px solid rgba(198, 161, 91, 0.55);
+          animation: cs-breathe 2.6s ease-in-out infinite;
         }
         @keyframes cs-breathe {
-          0%, 100% { transform: scale(1); box-shadow: 0 16px 36px -8px rgba(102, 84, 217, 0.55); }
-          50% { transform: scale(1.04); box-shadow: 0 20px 44px -6px rgba(102, 84, 217, 0.7); }
+          0%, 100% { transform: scale(1); box-shadow: 0 0 28px -6px rgba(198, 161, 91, 0.35); }
+          50% { transform: scale(1.03); box-shadow: 0 0 42px -4px rgba(230, 203, 145, 0.55); }
         }
         .cs-logo-svg {
           width: 44px;
@@ -90,16 +82,13 @@
           font-size: 32px;
           font-weight: 900;
           letter-spacing: -0.03em;
-          color: #17172B;
-        }
-        @media (prefers-color-scheme: dark) {
-          .cs-title-bold { color: #FFFFFF; }
+          color: #FAF7F0;
         }
         .cs-title-gradient {
           font-size: 32px;
           font-weight: 900;
           letter-spacing: -0.03em;
-          background: linear-gradient(135deg, #6654D9 0%, #917FF2 100%);
+          background: linear-gradient(135deg, #C6A15B 0%, #E6CB91 100%);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
         }
@@ -107,34 +96,32 @@
           width: 7px;
           height: 7px;
           border-radius: 50%;
-          background: #6654D9;
+          background: #C6A15B;
           margin-left: 3px;
         }
         .cs-subtitle {
           font-size: 14px;
-          color: #7E7D9C;
+          color: #A9A49A;
           margin: 0 0 28px 0;
-          font-weight: 600;
+          font-weight: 500;
+          letter-spacing: 0.02em;
         }
         .cs-progress-bar-shell {
           width: 200px;
-          height: 5px;
-          background: #EAE9F5;
+          height: 3px;
+          background: #2B2B2B;
           border-radius: 999px;
           overflow: hidden;
           position: relative;
-        }
-        @media (prefers-color-scheme: dark) {
-          .cs-progress-bar-shell { background: #21213E; }
         }
         .cs-progress-bar-fill {
           position: absolute;
           left: -40%;
           width: 40%;
           height: 100%;
-          background: linear-gradient(90deg, #6654D9, #917FF2, #DCD6FF);
+          background: linear-gradient(90deg, #C6A15B, #E6CB91);
           border-radius: 999px;
-          animation: cs-loading 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+          animation: cs-loading 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
         @keyframes cs-loading {
           0% { left: -40%; width: 40%; }
@@ -145,37 +132,42 @@
           display: none;
           margin-top: 28px;
           font-size: 12px;
-          color: #7E7D9C;
+          color: #A9A49A;
           max-width: 280px;
         }
         .cs-reload-btn {
           margin-top: 10px;
-          background: linear-gradient(135deg, #6654D9, #917FF2);
-          color: white;
+          background: linear-gradient(135deg, #C6A15B, #E6CB91);
+          color: #141414;
           border: none;
-          padding: 8px 18px;
+          padding: 9px 20px;
           border-radius: 12px;
           font-size: 12px;
-          font-weight: 700;
+          font-weight: 800;
           cursor: pointer;
-          box-shadow: 0 4px 14px rgba(102, 84, 217, 0.35);
         }
       </style>
       <div class="cs-initial-loader">
         <div class="cs-ambient-glow"></div>
         <div class="cs-logo-box">
           <svg class="cs-logo-svg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M23 10.5C21.6 7.8 18.5 6 15 6C9.5 6 5 10.5 5 16C5 18.2 5.7 20.2 6.9 21.8" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M9 21.5C10.4 24.2 13.5 26 17 26C22.5 26 27 21.5 27 16C27 13.8 26.3 11.8 25.1 10.2" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="16" cy="16" r="3.2" fill="#DCD6FF"/>
-            <path d="M11 21L21 11" stroke="#DCD6FF" stroke-width="2.2" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="pre-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#C6A15B"/>
+                <stop offset="100%" stop-color="#E6CB91"/>
+              </linearGradient>
+            </defs>
+            <path d="M23 10.5C21.6 7.8 18.5 6 15 6C9.5 6 5 10.5 5 16C5 18.2 5.7 20.2 6.9 21.8" stroke="url(#pre-gold)" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M9 21.5C10.4 24.2 13.5 26 17 26C22.5 26 27 21.5 27 16C27 13.8 26.3 11.8 25.1 10.2" stroke="url(#pre-gold)" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="16" cy="16" r="3.2" fill="#E6CB91"/>
+            <path d="M11 21L21 11" stroke="#FAF7F0" stroke-width="2.1" stroke-linecap="round"/>
           </svg>
         </div>
         <div class="cs-title-wrap">
           <span class="cs-title-bold">Campus</span><span class="cs-title-gradient">Split</span>
           <span class="cs-dot"></span>
         </div>
-        <p class="cs-subtitle">Spend Together, Split Smartly</p>
+        <p class="cs-subtitle">Split Smart. Stay Together.</p>
         <div class="cs-progress-bar-shell">
           <div class="cs-progress-bar-fill"></div>
         </div>

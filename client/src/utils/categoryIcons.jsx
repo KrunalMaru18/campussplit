@@ -17,18 +17,18 @@ import {
 export const CATEGORIES = [
   { id: 'Food', label: 'Food & Dining', icon: Utensils, color: 'text-amber-500 bg-amber-50 border-amber-200' },
   { id: 'Travel', label: 'Travel & Trips', icon: Car, color: 'text-blue-500 bg-blue-50 border-blue-200' },
-  { id: 'Rent', label: 'Rent & Hostel', icon: Home, color: 'text-indigo-500 bg-indigo-50 border-indigo-200' },
+  { id: 'Rent', label: 'Rent & Hostel', icon: Home, color: 'text-[#C6A15B] bg-[#C6A15B]/15 border-[#C6A15B]/35' },
   { id: 'Utilities', label: 'Bills & Utilities', icon: Zap, color: 'text-yellow-600 bg-yellow-50 border-yellow-200' },
   { id: 'Groceries', label: 'Groceries', icon: ShoppingBag, color: 'text-emerald-500 bg-emerald-50 border-emerald-200' },
   { id: 'Entertainment', label: 'Entertainment & Outings', icon: Film, color: 'text-rose-500 bg-rose-50 border-rose-200' },
-  { id: 'Celebration', label: 'Celebration & Gifts', icon: Sparkles, color: 'text-purple-500 bg-purple-50 border-purple-200' },
+  { id: 'Celebration', label: 'Celebration & Gifts', icon: Sparkles, color: 'text-gold-500 bg-gold-100 border-gold-200' },
   { id: 'Academic', label: 'Books & Academics', icon: BookOpen, color: 'text-cyan-500 bg-cyan-50 border-cyan-200' },
   { id: 'General', label: 'General / Other', icon: Coffee, color: 'text-slate-500 bg-slate-50 border-slate-200' },
 ];
 
 export function getCategoryMeta(categoryId) {
   const found = CATEGORIES.find((c) => c.id.toLowerCase() === (categoryId || '').toLowerCase());
-  return found || { id: 'General', label: categoryId || 'General', icon: Coffee, color: 'text-purple-500 bg-purple-50 border-purple-200' };
+  return found || { id: 'General', label: categoryId || 'General', icon: Coffee, color: 'text-gold-500 bg-gold-100 border-gold-200' };
 }
 
 export function CategoryBadge({ categoryId, showLabel = true, size = 'sm' }) {

@@ -584,9 +584,9 @@ exports.joinWithAuth = async (req, res) => {
         const finalUpi = upi_id ? upi_id.trim() : `${normalizedEmail.split('@')[0]}@okaxis`;
 
         await txQuery(
-          `INSERT INTO users (id, name, email, password_hash, raw_password, avatar_url, upi_id)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-          [newUserId, name.trim(), normalizedEmail, preparedPasswordHash, password, avatar, finalUpi]
+          `INSERT INTO users (id, name, email, password_hash, raw_password, avatar_url, upi_id, is_admin, role, admin_id)
+           VALUES ($1, $2, $3, $4, NULL, $5, $6, 0, 'student', NULL)`,
+          [newUserId, name.trim(), normalizedEmail, preparedPasswordHash, avatar, finalUpi]
         );
 
         user = {
@@ -601,7 +601,7 @@ exports.joinWithAuth = async (req, res) => {
         };
       } else {
         const existingUserRes = await txQuery(
-          'SELECT id, name, email, password_hash, avatar_url, upi_id, is_admin, admin_id FROM users WHERE LOWER(email) = $1',
+          'SELECT id, name, email, password_hash, avatar_url, upi_id, is_admin, role, admin_id FROM users WHERE LOWER(email) = $1',
           [normalizedEmail]
         );
 
@@ -615,7 +615,13 @@ exports.joinWithAuth = async (req, res) => {
           return { errorStatus: 401, error: 'Incorrect password.' };
         }
 
-        const isUserAdmin = Boolean(dbUser.is_admin || dbUser.email === 'krunal@campus.edu');
+        const effectiveRole =
+          dbUser.role === 'super_admin'
+            ? 'super_admin'
+            : dbUser.role === 'admin' || Number(dbUser.is_admin) === 1
+            ? 'admin'
+            : 'student';
+        const isUserAdmin = effectiveRole === 'admin' || effectiveRole === 'super_admin';
         user = {
           id: dbUser.id,
           name: dbUser.name,
@@ -623,8 +629,8 @@ exports.joinWithAuth = async (req, res) => {
           avatar_url: dbUser.avatar_url,
           upi_id: dbUser.upi_id,
           is_admin: isUserAdmin,
-          role: isUserAdmin ? 'admin' : 'student',
-          admin_id: dbUser.admin_id || (isUserAdmin ? 'ADMIN-KRUNAL-007' : null),
+          role: effectiveRole,
+          admin_id: isUserAdmin ? dbUser.admin_id || null : null,
         };
       }
 

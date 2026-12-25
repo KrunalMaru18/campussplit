@@ -48,7 +48,7 @@ export default function ServerSettingsModal({ isOpen, onClose, onSaved }) {
       <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-neutral-800 pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-gold-100 dark:bg-gold-900/60 text-gold-500 dark:text-gold-200 flex items-center justify-center">
               <Server className="w-4 h-4" />
             </div>
             <div>
@@ -79,7 +79,7 @@ export default function ServerSettingsModal({ isOpen, onClose, onSaved }) {
                   setTestResult(null);
                 }}
                 placeholder="https://miracle-calculate-jump-season.trycloudflare.com"
-                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 rounded-xl text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 rounded-xl text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-gold-500"
               />
             </div>
           </div>
@@ -133,7 +133,7 @@ export default function ServerSettingsModal({ isOpen, onClose, onSaved }) {
           <button
             type="button"
             onClick={handleSave}
-            className="px-4 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl shadow-md shadow-purple-600/30"
+            className="px-4 py-1.5 bg-gold-500 hover:bg-gold-500 text-[#141414] text-xs font-bold rounded-xl shadow-md shadow-gold-500/30"
           >
             Save & Connect
           </button>

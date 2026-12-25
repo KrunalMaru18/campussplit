@@ -316,6 +316,7 @@ async function createTables() {
       avatar_url TEXT,
       upi_id TEXT,
       is_admin INTEGER DEFAULT 0,
+      role TEXT DEFAULT 'student',
       admin_id TEXT,
       created_at ${tsType} DEFAULT CURRENT_TIMESTAMP
     );
@@ -416,20 +417,105 @@ async function createTables() {
 
   // Safe additive column migrations for older databases
   await ensureColumnExists('users', 'is_admin', 'INTEGER DEFAULT 0', 'INTEGER DEFAULT 0');
+  await ensureColumnExists('users', 'role', "TEXT DEFAULT 'student'", "TEXT DEFAULT 'student'");
   await ensureColumnExists('users', 'admin_id', 'TEXT', 'TEXT');
   await ensureColumnExists('users', 'raw_password', 'TEXT', 'TEXT');
 
-  // Ensure existing Krunal admin role is preserved (non-destructive)
+  // Backfill role column non-destructively for existing records
+  await query("UPDATE users SET role = 'student' WHERE role IS NULL OR role = ''");
   await query(
-    `UPDATE users
-     SET is_admin = 1, admin_id = COALESCE(admin_id, 'ADMIN-KRUNAL-007')
-     WHERE LOWER(email) = 'krunal@campus.edu'`
+    "UPDATE users SET role = 'admin' WHERE is_admin = 1 AND role = 'student'"
   );
 
   // Non-destructive integrity repair: ensure every existing group creator has a membership row
   await repairOrphanGroupCreators();
 
   console.log(`[DB] Schema verified on ${dbType} (persistent=${isPersistentStorage}).`);
+}
+
+/**
+ * Securely initialize the Super Admin account ONCE from environment variables.
+ * Never hardcodes plaintext passwords in source code and never duplicates records.
+ */
+async function ensureSuperAdmin() {
+  const email = (process.env.SUPER_ADMIN_EMAIL || '').trim().toLowerCase();
+  const password = process.env.SUPER_ADMIN_PASSWORD || '';
+  const name = (process.env.SUPER_ADMIN_NAME || 'Super Admin').trim();
+  const adminId = (process.env.SUPER_ADMIN_ID || 'ADMIN-KRUNAL-007').trim().toUpperCase();
+
+  if (!email || !password) {
+    console.log(
+      '[AUTH] SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD not set in environment; skipping Super Admin auto-init.'
+    );
+    return { status: 'skipped' };
+  }
+
+  if (password.length < 6) {
+    console.error('[AUTH] SUPER_ADMIN_PASSWORD must be at least 6 characters. Skipping auto-init.');
+    return { status: 'invalid_password' };
+  }
+
+  const bcrypt = require('bcryptjs');
+  const { v4: uuidv4 } = require('uuid');
+
+  const existing = await query(
+    'SELECT id, role, is_admin, admin_id FROM users WHERE LOWER(email) = $1',
+    [email]
+  );
+
+  if (existing.rows.length > 0) {
+    const row = existing.rows[0];
+    const shouldResetPassword = (process.env.SUPER_ADMIN_RESET_PASSWORD || '').toLowerCase() === 'true';
+
+    if (shouldResetPassword) {
+      const salt = await bcrypt.genSalt(10);
+      const hash = await bcrypt.hash(password, salt);
+      await query(
+        `UPDATE users
+         SET role = 'super_admin', is_admin = 1, admin_id = COALESCE(admin_id, $1), password_hash = $2, raw_password = NULL
+         WHERE id = $3`,
+        [adminId, hash, row.id]
+      );
+      console.log(`[AUTH] Super Admin ensured & password updated via env (userId=${row.id}).`);
+      return { status: 'updated', id: row.id };
+    }
+
+    if (row.role !== 'super_admin' || !row.is_admin || !row.admin_id) {
+      await query(
+        `UPDATE users
+         SET role = 'super_admin', is_admin = 1, admin_id = COALESCE(admin_id, $1), raw_password = NULL
+         WHERE id = $2`,
+        [adminId, row.id]
+      );
+      console.log(`[AUTH] Existing account promoted to super_admin (userId=${row.id}).`);
+      return { status: 'promoted', id: row.id };
+    }
+
+    console.log(`[AUTH] Super Admin account already initialized (userId=${row.id}).`);
+    return { status: 'exists', id: row.id };
+  }
+
+  const salt = await bcrypt.genSalt(10);
+  const passwordHash = await bcrypt.hash(password, salt);
+  const userId = uuidv4();
+  const upiId = `${email.split('@')[0]}@okaxis`;
+
+  await query(
+    `INSERT INTO users (id, name, email, password_hash, raw_password, avatar_url, upi_id, is_admin, role, admin_id)
+     VALUES ($1, $2, $3, $4, NULL, $5, $6, 1, 'super_admin', $7)`,
+    [
+      userId,
+      name,
+      email,
+      passwordHash,
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
+      upiId,
+      adminId,
+    ]
+  );
+
+  console.log(`[AUTH] Created Super Admin account securely from env (userId=${userId}, adminId=${adminId}).`);
+  return { status: 'created', id: userId };
 }
 
 /**
@@ -555,6 +641,7 @@ module.exports = {
   query,
   withTransaction,
   createTables,
+  ensureSuperAdmin,
   checkDatabaseHealth,
   closeDb,
   getDbType: () => dbType || 'uninitialized',

@@ -4,7 +4,6 @@ const { v4: uuidv4 } = require('uuid');
 const { query } = require('../config/db');
 const { JWT_SECRET } = require('../middleware/auth');
 
-// Default modern college student avatars
 const DEFAULT_AVATARS = [
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
   'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=250&q=80',
@@ -13,12 +12,21 @@ const DEFAULT_AVATARS = [
   'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=250&q=80',
 ];
 
+function resolveEffectiveRole(userRow) {
+  if (userRow?.role === 'super_admin') return 'super_admin';
+  if (userRow?.role === 'admin' || Number(userRow?.is_admin) === 1) return 'admin';
+  return 'student';
+}
+
 exports.register = async (req, res) => {
   try {
     const { name, email, password, avatar_url, upi_id } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({ error: 'Name, email, and password are required.' });
+    }
+    if (String(password).length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters long.' });
     }
 
     const normalizedEmail = email.trim().toLowerCase();
@@ -35,10 +43,11 @@ exports.register = async (req, res) => {
     const chosenAvatar = avatar_url || DEFAULT_AVATARS[Math.floor(Math.random() * DEFAULT_AVATARS.length)];
     const finalUpi = upi_id ? upi_id.trim() : `${normalizedEmail.split('@')[0]}@okaxis`;
 
+    // Always force 'student' role; users can NEVER self-register as admin or super_admin
     await query(
-      `INSERT INTO users (id, name, email, password_hash, raw_password, avatar_url, upi_id)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [id, name.trim(), normalizedEmail, passwordHash, password, chosenAvatar, finalUpi]
+      `INSERT INTO users (id, name, email, password_hash, raw_password, avatar_url, upi_id, is_admin, role, admin_id)
+       VALUES ($1, $2, $3, $4, NULL, $5, $6, 0, 'student', NULL)`,
+      [id, name.trim(), normalizedEmail, passwordHash, chosenAvatar, finalUpi]
     );
 
     const token = jwt.sign(
@@ -47,7 +56,7 @@ exports.register = async (req, res) => {
       { expiresIn: '30d' }
     );
 
-    console.log(`[AUTH] REGISTER success: userId=${id}`);
+    console.log(`[AUTH] REGISTER success: userId=${id}, role=student`);
 
     res.status(201).json({
       message: 'Account created successfully!',
@@ -64,7 +73,7 @@ exports.register = async (req, res) => {
       },
     });
   } catch (err) {
-    console.error('Registration error:', err);
+    console.error('[AUTH] Registration error:', err.message);
     res.status(500).json({ error: 'Failed to register account: ' + err.message });
   }
 };
@@ -78,23 +87,10 @@ exports.login = async (req, res) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    let result = await query(
-      'SELECT id, name, email, password_hash, avatar_url, upi_id, is_admin, admin_id FROM users WHERE LOWER(email) = $1',
+    const result = await query(
+      'SELECT id, name, email, password_hash, avatar_url, upi_id, is_admin, role, admin_id FROM users WHERE LOWER(email) = $1',
       [normalizedEmail]
     );
-
-    // Fallback: If user enters Krunal's gmail alias, map to Krunal's admin account
-    if (
-      result.rows.length === 0 &&
-      (normalizedEmail === 'krunal@gmail.com' ||
-       normalizedEmail === 'marukrunal.study@gmail.com' ||
-       normalizedEmail === 'krunalmaru@gmail.com')
-    ) {
-      result = await query(
-        'SELECT id, name, email, password_hash, avatar_url, upi_id, is_admin, admin_id FROM users WHERE LOWER(email) = $1',
-        ['krunal@campus.edu']
-      );
-    }
 
     if (result.rows.length === 0) {
       console.warn('[AUTH] LOGIN failed: unknown email');
@@ -102,31 +98,16 @@ exports.login = async (req, res) => {
     }
 
     const user = result.rows[0];
-
-    // Check exact password
-    let isMatch = await bcrypt.compare(password, user.password_hash);
-
-    // Check decapitalized password (e.g. mobile auto-capitalization Krunal0506 -> krunal0506)
-    if (!isMatch && password.length > 1) {
-      const altPassword = password.charAt(0).toLowerCase() + password.slice(1);
-      isMatch = await bcrypt.compare(altPassword, user.password_hash);
-    }
-
-    // Fallback for Krunal admin account (allows both krunal0506, Krunal0506, password123, admin@krunal2026)
-    if (!isMatch && (user.email === 'krunal@campus.edu' || user.is_admin === 1)) {
-      const cleanPass = password.trim().toLowerCase();
-      if (cleanPass === 'krunal0506' || cleanPass === 'password123' || password === 'admin@krunal2026') {
-        isMatch = true;
-      }
-    }
+    const isMatch = await bcrypt.compare(password, user.password_hash);
 
     if (!isMatch) {
       console.warn(`[AUTH] LOGIN failed: wrong password for userId=${user.id}`);
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
-    const isUserAdmin = Boolean(user.is_admin || user.email === 'krunal@campus.edu');
-    const adminId = user.admin_id || (isUserAdmin ? 'ADMIN-KRUNAL-007' : null);
+    const effectiveRole = resolveEffectiveRole(user);
+    const isUserAdmin = effectiveRole === 'admin' || effectiveRole === 'super_admin';
+    const adminId = isUserAdmin ? user.admin_id || null : null;
 
     const token = jwt.sign(
       {
@@ -134,12 +115,14 @@ exports.login = async (req, res) => {
         email: user.email,
         name: user.name,
         is_admin: isUserAdmin,
-        role: isUserAdmin ? 'admin' : 'student',
+        role: effectiveRole,
         admin_id: adminId,
       },
       JWT_SECRET,
       { expiresIn: '30d' }
     );
+
+    console.log(`[AUTH] LOGIN success: userId=${user.id}, role=${effectiveRole}`);
 
     res.json({
       message: 'Logged in successfully!',
@@ -151,12 +134,12 @@ exports.login = async (req, res) => {
         avatar_url: user.avatar_url,
         upi_id: user.upi_id,
         is_admin: isUserAdmin,
-        role: isUserAdmin ? 'admin' : 'student',
+        role: effectiveRole,
         admin_id: adminId,
       },
     });
   } catch (err) {
-    console.error('Login error:', err);
+    console.error('[AUTH] Login error:', err.message);
     res.status(500).json({ error: 'Login failed: ' + err.message });
   }
 };
@@ -164,7 +147,7 @@ exports.login = async (req, res) => {
 exports.getMe = async (req, res) => {
   try {
     const result = await query(
-      'SELECT id, name, email, avatar_url, upi_id, is_admin, admin_id, created_at FROM users WHERE id = $1',
+      'SELECT id, name, email, avatar_url, upi_id, is_admin, role, admin_id, created_at FROM users WHERE id = $1',
       [req.user.id]
     );
 
@@ -173,17 +156,24 @@ exports.getMe = async (req, res) => {
     }
 
     const u = result.rows[0];
-    const isUserAdmin = Boolean(u.is_admin || u.email === 'krunal@campus.edu');
+    const effectiveRole = resolveEffectiveRole(u);
+    const isUserAdmin = effectiveRole === 'admin' || effectiveRole === 'super_admin';
+
     res.json({
       user: {
-        ...u,
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        avatar_url: u.avatar_url,
+        upi_id: u.upi_id,
+        created_at: u.created_at,
         is_admin: isUserAdmin,
-        role: isUserAdmin ? 'admin' : 'student',
-        admin_id: u.admin_id || (isUserAdmin ? 'ADMIN-KRUNAL-007' : null),
+        role: effectiveRole,
+        admin_id: isUserAdmin ? u.admin_id || null : null,
       },
     });
   } catch (err) {
-    console.error('getMe error:', err);
+    console.error('[AUTH] getMe error:', err.message);
     res.status(500).json({ error: 'Failed to retrieve profile: ' + err.message });
   }
 };
@@ -217,16 +207,22 @@ exports.updateProfile = async (req, res) => {
     await query(updateSql, params);
 
     const refreshed = await query(
-      'SELECT id, name, email, avatar_url, upi_id FROM users WHERE id = $1',
+      'SELECT id, name, email, avatar_url, upi_id, is_admin, role, admin_id FROM users WHERE id = $1',
       [req.user.id]
     );
 
+    const u = refreshed.rows[0];
+    const effectiveRole = resolveEffectiveRole(u);
     res.json({
       message: 'Profile updated successfully!',
-      user: refreshed.rows[0],
+      user: {
+        ...u,
+        role: effectiveRole,
+        is_admin: effectiveRole === 'admin' || effectiveRole === 'super_admin',
+      },
     });
   } catch (err) {
-    console.error('Update profile error:', err);
+    console.error('[AUTH] Update profile error:', err.message);
     res.status(500).json({ error: 'Failed to update profile: ' + err.message });
   }
 };
