@@ -293,29 +293,29 @@ export default function AdminDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans pb-16">
+    <div className="min-h-screen min-h-dvh bg-black text-white font-sans pb-[max(4rem,env(safe-area-inset-bottom))] overflow-x-clip">
       {/* Admin Top Navbar */}
-      <header className="sticky top-0 z-40 bg-black/95 backdrop-blur-xl border-b border-neutral-800 px-4 sm:px-8 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/20">
-            <Shield className="w-5 h-5" />
+      <header className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-40 bg-black/95 backdrop-blur-xl border-b border-neutral-800 app-header-safe flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/20 shrink-0">
+            <Shield className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-extrabold text-white tracking-tight">
-                CampusSplit Super Admin
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h1 className="text-sm sm:text-lg font-extrabold text-white tracking-tight truncate">
+                CampusSplit <span className="hidden xs:inline">Super </span>Admin
               </h1>
-              <span className="font-mono text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">
+              <span className="hidden sm:inline font-mono text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">
                 {adminUser.admin_id || 'ADMIN-KRUNAL-007'}
               </span>
             </div>
-            <div className="flex items-center gap-2 text-[11px] text-neutral-400">
-              <span>Commander: {adminUser.name || 'Krunal'}</span>
+            <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] text-neutral-400">
+              <span className="truncate max-w-[120px] sm:max-w-none">{adminUser.name || 'Krunal'}</span>
               <span>•</span>
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1 shrink-0">
                 <span className={`w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`}></span>
                 <span className={isConnected ? 'text-emerald-400 font-medium' : 'text-rose-500'}>
-                  {isConnected ? 'Real-Time Live' : 'Connecting'}
+                  {isConnected ? 'Live' : 'Connecting'}
                 </span>
               </span>
             </div>
@@ -323,7 +323,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Action controls */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
 
           <NavLink
             to="/dashboard"
@@ -333,17 +333,19 @@ export default function AdminDashboard() {
                 localStorage.setItem('campussplit_token', admTok);
               }
             }}
-            className="px-3.5 py-2 rounded-xl gradient-brand text-white font-black text-xs shadow-md shadow-[#6654D9]/30 transition-all flex items-center gap-2 active:scale-95"
+            className="px-2.5 sm:px-3.5 py-2 rounded-xl gradient-brand text-white font-black text-xs shadow-md shadow-[#6654D9]/30 transition-all flex items-center gap-1.5 active:scale-95"
             title="Open Student Site"
+            aria-label="Open Student Site"
           >
-            <Users className="w-4 h-4" />
-            <span>Student Site</span>
+            <Users className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline">Student Site</span>
           </NavLink>
 
           <button
             onClick={loadAllAdminData}
             title="Refresh Data"
-            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors"
+            aria-label="Refresh Data"
+            className="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors shrink-0"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -351,7 +353,8 @@ export default function AdminDashboard() {
           <button
             onClick={handleAdminLogout}
             title="Log out of Admin"
-            className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-300 transition-colors"
+            aria-label="Log out of Admin"
+            className="w-9 h-9 flex items-center justify-center rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-300 transition-colors shrink-0"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -359,72 +362,73 @@ export default function AdminDashboard() {
       </header>
 
       {/* Main Container */}
-      <main className="max-w-7xl mx-auto p-4 sm:p-8 space-y-8">
+      <main className="app-content-offset-top">
+        <div className="max-w-7xl mx-auto px-3.5 pt-4 pb-6 sm:px-6 sm:pt-6 lg:p-8 space-y-5 sm:space-y-8 min-w-0">
         {/* Metric Cards Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl relative overflow-hidden shadow-sm">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+          <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-3.5 sm:p-5 rounded-2xl relative overflow-hidden shadow-sm min-w-0">
+            <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
               Total Students
             </span>
-            <div className="flex items-center justify-between mt-2">
-              <span className="text-3xl font-extrabold text-slate-900 dark:text-white">{stats?.totalUsers || 0}</span>
-              <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-                <Users className="w-5 h-5" />
+            <div className="flex items-center justify-between gap-2 mt-2">
+              <span className="text-[clamp(1.35rem,4.5vw,1.875rem)] font-extrabold text-slate-900 dark:text-white">{stats?.totalUsers || 0}</span>
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-purple-50 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl relative overflow-hidden shadow-sm">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+          <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-3.5 sm:p-5 rounded-2xl relative overflow-hidden shadow-sm min-w-0">
+            <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
               Active Groups
             </span>
-            <div className="flex items-center justify-between mt-2">
-              <span className="text-3xl font-extrabold text-slate-900 dark:text-white">{stats?.totalGroups || 0}</span>
-              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                <Users2 className="w-5 h-5" />
+            <div className="flex items-center justify-between gap-2 mt-2">
+              <span className="text-[clamp(1.35rem,4.5vw,1.875rem)] font-extrabold text-slate-900 dark:text-white">{stats?.totalGroups || 0}</span>
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-blue-50 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <Users2 className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl relative overflow-hidden shadow-sm">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-              Total Campus Volume
+          <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-3.5 sm:p-5 rounded-2xl relative overflow-hidden shadow-sm min-w-0">
+            <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
+              Campus Volume
             </span>
-            <div className="flex items-center justify-between mt-2">
-              <span className="text-2xl font-extrabold text-amber-600 dark:text-amber-400">
+            <div className="flex items-center justify-between gap-1.5 mt-2">
+              <span className="text-[clamp(1.05rem,3.8vw,1.5rem)] font-extrabold text-amber-600 dark:text-amber-400 break-words min-w-0">
                 {formatCurrency(stats?.totalPlatformVolume || 0)}
               </span>
-              <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                <Wallet className="w-5 h-5" />
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-50 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <Wallet className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-              {stats?.totalExpensesCount || 0} shared bills recorded
+            <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">
+              {stats?.totalExpensesCount || 0} bills recorded
             </p>
           </div>
 
-          <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl relative overflow-hidden shadow-sm">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-              Live Sockets & Engine
+          <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-3.5 sm:p-5 rounded-2xl relative overflow-hidden shadow-sm min-w-0">
+            <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
+              Live Engine
             </span>
-            <div className="flex items-center justify-between mt-2">
-              <div>
-                <span className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+            <div className="flex items-center justify-between gap-1.5 mt-2">
+              <div className="min-w-0">
+                <span className="text-[clamp(1.1rem,3.8vw,1.5rem)] font-extrabold text-emerald-600 dark:text-emerald-400 block">
                   {stats?.activeConnections || 1} Live
                 </span>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 uppercase font-semibold">
+                <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 uppercase font-semibold truncate">
                   DB: {stats?.dbType || 'SQLite'}
                 </p>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                <Radio className="w-5 h-5 animate-pulse" />
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <Radio className="w-4 h-4 sm:w-5 sm:h-5 animate-pulse" />
               </div>
             </div>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-slate-200 dark:border-slate-800 gap-2 overflow-x-auto pb-1">
+        <div className="flex border-b border-slate-200 dark:border-slate-800 gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-2 -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
           {[
             { id: 'overview', label: 'Live Audit Stream', icon: Activity, count: auditLog.length },
             { id: 'users', label: 'Student Directory', icon: Users, count: users.length },
@@ -480,7 +484,7 @@ export default function AdminDashboard() {
               {auditLog.map((log, idx) => (
                 <div
                   key={log.id || idx}
-                  className="p-4 flex items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors animate-fade-in"
+                  className="p-3.5 sm:p-4 flex flex-col xs:flex-row xs:items-center justify-between gap-2 sm:gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors animate-fade-in"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <span
@@ -546,7 +550,83 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+            {/* Mobile Card View (< md) */}
+            <div className="md:hidden space-y-3">
+              {filteredUsers.map((u) => {
+                const isPwdVisible = visiblePasswords[u.id];
+                const pwdText = u.raw_password || 'password123';
+                return (
+                  <div key={u.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img
+                          src={u.avatar_url || `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${u.name}`}
+                          className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-purple-500/20"
+                          alt={u.name}
+                        />
+                        <div className="min-w-0">
+                          <span className="font-bold text-sm text-white block truncate">{u.name}</span>
+                          <span className="text-xs font-mono text-slate-400 block truncate">{u.email}</span>
+                        </div>
+                      </div>
+                      {u.is_admin ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold text-[10px] shrink-0">
+                          <Crown className="w-3 h-3 text-amber-400" />
+                          <span>Admin</span>
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-semibold shrink-0">
+                          Student
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-800">
+                      <div className="min-w-0">
+                        <span className="text-[10px] uppercase text-slate-500 font-bold block">UPI</span>
+                        <span className="font-mono text-amber-300 truncate block">{u.upi_id || '—'}</span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[10px] uppercase text-slate-500 font-bold block">Groups</span>
+                        <span className="font-bold text-white">{u.groups_count || 0}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800">
+                      <span className="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-950 border border-slate-700 text-slate-200 select-all">
+                        {isPwdVisible ? pwdText : '••••••••'}
+                      </span>
+                      <button type="button" onClick={() => togglePasswordVisibility(u.id)} className="p-1.5 rounded-lg bg-slate-800 text-slate-300" title="Toggle password">
+                        {isPwdVisible ? <EyeOff className="w-3.5 h-3.5 text-purple-400" /> : <Eye className="w-3.5 h-3.5" />}
+                      </button>
+                      <button type="button" onClick={() => handleCopyPassword(pwdText, u.name)} className="p-1.5 rounded-lg bg-slate-800 text-slate-300" title="Copy password">
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
+                      <button type="button" onClick={() => openPasswordModal(u)} className="px-2.5 py-1 rounded-lg bg-amber-950/50 border border-amber-800/80 text-amber-300 font-semibold text-[11px] flex items-center gap-1">
+                        <KeyRound className="w-3 h-3" />
+                        <span>Reset</span>
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      <button type="button" onClick={() => openEditStudentModal(u)} className="flex-1 py-2 rounded-xl bg-purple-500/15 border border-purple-500/40 text-purple-300 font-bold text-xs flex items-center justify-center gap-1">
+                        <Edit2 className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                      <button type="button" onClick={() => handleToggleAdminRole(u.id, u.is_admin)} className="flex-1 py-2 rounded-xl bg-neutral-800 text-neutral-200 font-semibold text-xs">
+                        {u.is_admin ? 'Demote' : 'Make Admin'}
+                      </button>
+                      <button type="button" onClick={() => handleDeleteUser(u.id, u.name)} className="p-2 rounded-xl bg-rose-950/50 border border-rose-900/50 text-rose-400" title="Delete User">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table View (md+) */}
+            <div className="hidden md:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-50 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase font-bold text-[11px]">
@@ -687,7 +767,44 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+            {/* Mobile Card View (< md) */}
+            <div className="md:hidden space-y-3">
+              {filteredGroups.map((g) => (
+                <div key={g.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm text-white truncate">{g.name}</p>
+                      <p className="text-xs text-slate-400">{g.category}</p>
+                    </div>
+                    <button
+                      onClick={() => handleDeleteGroup(g.id, g.name)}
+                      className="p-2 rounded-xl bg-rose-950/50 border border-rose-900/50 text-rose-400 shrink-0"
+                      title="Delete Group"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-xs">
+                    <div className="min-w-0">
+                      <span className="text-[10px] uppercase text-slate-500 font-bold block">Code</span>
+                      <span className="font-mono font-bold text-purple-400 truncate block">{g.invite_code}</span>
+                    </div>
+                    <div className="text-center">
+                      <span className="text-[10px] uppercase text-slate-500 font-bold block">Members</span>
+                      <span className="font-bold text-white">{g.member_count}</span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[10px] uppercase text-slate-500 font-bold block">Spend</span>
+                      <span className="font-extrabold text-amber-300">{formatCurrency(g.total_spending || 0)}</span>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-slate-400 truncate">Creator: {g.creator_name || g.creator_email}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View (md+) */}
+            <div className="hidden md:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-50 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase font-bold text-[11px]">
@@ -779,31 +896,33 @@ export default function AdminDashboard() {
             </div>
           </div>
         )}
+        </div>
       </main>
 
       {/* UPDATE STUDENT PASSWORD MODAL */}
       {editingPasswordUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto animate-fade-in">
-          <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-8">
-            <div className="gradient-brand p-5 text-white flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-bold flex items-center gap-2">
-                  <KeyRound className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-fade-in">
+          <div className="relative w-full max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="gradient-brand p-4 sm:p-5 text-white flex items-center justify-between shrink-0">
+              <div className="min-w-0 pr-2">
+                <h2 className="text-base sm:text-lg font-bold flex items-center gap-2">
+                  <KeyRound className="w-5 h-5 shrink-0" />
                   <span>Update Student Password</span>
                 </h2>
-                <p className="text-xs text-purple-200 mt-0.5">
+                <p className="text-xs text-purple-200 mt-0.5 truncate">
                   Set a new password for {editingPasswordUser.name}
                 </p>
               </div>
               <button
                 onClick={() => setEditingPasswordUser(null)}
-                className="p-1.5 hover:bg-white/10 rounded-full transition-colors"
+                aria-label="Close modal"
+                className="w-9 h-9 flex items-center justify-center hover:bg-white/15 rounded-full transition-colors shrink-0"
               >
                 <X className="w-5 h-5 text-white" />
               </button>
             </div>
 
-            <form onSubmit={handleSavePassword} className="p-6 space-y-4">
+            <form onSubmit={handleSavePassword} className="p-4 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4 overflow-y-auto flex-1 overscroll-contain">
               {/* Student Info Card */}
               <div className="p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center gap-3">
                 <img
@@ -890,8 +1009,8 @@ export default function AdminDashboard() {
 
       {/* FULL STUDENT EDIT MODAL (Name, Email ID, UPI ID, Password) */}
       {editingStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative space-y-5">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-neutral-900 border border-neutral-800 rounded-t-3xl sm:rounded-3xl p-4 sm:p-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-w-lg w-full max-h-[92dvh] overflow-y-auto overscroll-contain shadow-2xl relative space-y-4 sm:space-y-5">
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
               <div className="flex items-center gap-2.5">

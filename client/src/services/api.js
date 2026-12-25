@@ -34,8 +34,11 @@ export function setServerBaseUrl(url) {
   }
 }
 
-function getAuthToken() {
-  return localStorage.getItem('campussplit_admin_token') || localStorage.getItem('campussplit_token');
+function getAuthToken(endpoint = '') {
+  if (endpoint.startsWith('/admin')) {
+    return localStorage.getItem('campussplit_admin_token') || localStorage.getItem('campussplit_token');
+  }
+  return localStorage.getItem('campussplit_token') || localStorage.getItem('campussplit_admin_token');
 }
 
 export function setAuthToken(token) {
@@ -73,7 +76,7 @@ async function executeFetch(url, options) {
 }
 
 async function request(endpoint, options = {}, retries = 1) {
-  const token = getAuthToken();
+  const token = getAuthToken(endpoint);
   const headers = {
     'Content-Type': 'application/json',
     ...(options.headers || {}),
@@ -113,14 +116,28 @@ async function request(endpoint, options = {}, retries = 1) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    if (response.status === 401 && !endpoint.includes('/auth/login')) {
-      // Session expired
-      localStorage.removeItem('campussplit_token');
-      localStorage.removeItem('campussplit_user');
-      window.dispatchEvent(new Event('auth-logout'));
+    if (
+      response.status === 401 &&
+      !endpoint.includes('/auth/login') &&
+      !endpoint.includes('/auth/register') &&
+      !endpoint.includes('/admin/login') &&
+      !endpoint.includes('/groups/join-with-auth')
+    ) {
+      // Session expired or invalid token
+      if (endpoint.startsWith('/admin')) {
+        localStorage.removeItem('campussplit_admin_token');
+        localStorage.removeItem('campussplit_admin_user');
+      } else {
+        localStorage.removeItem('campussplit_token');
+        localStorage.removeItem('campussplit_user');
+        localStorage.removeItem('campussplit_admin_token');
+        localStorage.removeItem('campussplit_admin_user');
+        window.dispatchEvent(new Event('auth-logout'));
+      }
     }
     const error = new Error(data.error || 'Network request failed');
     error.status = response.status;
+    error.code = data.code;
     throw error;
   }
 

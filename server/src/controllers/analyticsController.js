@@ -6,12 +6,14 @@ exports.getDashboardSummary = async (req, res) => {
   try {
     const userId = req.user.id;
 
-    // Get all groups the user belongs to
+    // Get all groups the user belongs to OR created (ordered newest first)
     const groupsRes = await query(
-      `SELECT g.id, g.name, g.category, g.invite_code, gm.role
+      `SELECT g.id, g.name, g.category, g.invite_code, g.created_by, g.created_at,
+              COALESCE(gm.role, 'admin') AS role
        FROM groups g
-       INNER JOIN group_members gm ON g.id = gm.group_id
-       WHERE gm.user_id = $1`,
+       LEFT JOIN group_members gm ON g.id = gm.group_id AND gm.user_id = $1
+       WHERE gm.user_id = $1 OR g.created_by = $1
+       ORDER BY g.created_at DESC`,
       [userId]
     );
 
@@ -207,7 +209,10 @@ exports.getAnalytics = async (req, res) => {
       groupIds = [groupId];
     } else {
       const userGroups = await query(
-        'SELECT group_id FROM group_members WHERE user_id = $1',
+        `SELECT DISTINCT g.id AS group_id
+         FROM groups g
+         LEFT JOIN group_members gm ON g.id = gm.group_id AND gm.user_id = $1
+         WHERE gm.user_id = $1 OR g.created_by = $1`,
         [userId]
       );
       groupIds = userGroups.rows.map((g) => g.group_id);

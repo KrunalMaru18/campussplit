@@ -24,6 +24,26 @@ export function ThemeProvider({ children }) {
       if (body) body.classList.remove('dark');
       root.style.colorScheme = 'light';
     }
+    // Keep browser chrome & iOS/Android status bar color synced with active theme
+    const statusColor = theme === 'dark' ? '#1C1C33' : '#FFFFFF';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      if (!meta.hasAttribute('media')) {
+        meta.setAttribute('content', statusColor);
+      }
+    });
+    let dynamicMeta = document.querySelector('meta[name="theme-color"][data-dynamic="true"]');
+    if (!dynamicMeta) {
+      dynamicMeta = document.createElement('meta');
+      dynamicMeta.setAttribute('name', 'theme-color');
+      dynamicMeta.setAttribute('data-dynamic', 'true');
+      document.head.appendChild(dynamicMeta);
+    }
+    dynamicMeta.setAttribute('content', statusColor);
+
+    const iosBarMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if (iosBarMeta) {
+      iosBarMeta.setAttribute('content', theme === 'dark' ? 'black' : 'default');
+    }
     localStorage.setItem('campussplit_theme', theme);
   }, [theme]);
 

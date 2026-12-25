@@ -227,12 +227,12 @@ export default function GroupDetails() {
   });
 
   return (
-    <div className="p-4 sm:p-8 space-y-6 max-w-6xl mx-auto pb-28 lg:pb-12 transition-colors duration-200">
+    <div className="px-3.5 pt-4 sm:px-6 sm:pt-6 lg:p-8 app-pb-mobile-nav space-y-5 sm:space-y-6 max-w-6xl mx-auto transition-colors duration-200 min-w-0">
       {/* Group Header Hero Card */}
-      <div className="campus-card p-6 sm:p-8 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2.5">
+      <div className="campus-card p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
+          <div className="space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <CategoryBadge categoryId={group.category} size="sm" />
               {/* Invite Code Pill */}
               <button
@@ -245,7 +245,7 @@ export default function GroupDetails() {
               </button>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black text-[#17172B] dark:text-white tracking-tight">
+            <h1 className="text-[clamp(1.3rem,4.5vw,1.875rem)] font-black text-[#17172B] dark:text-white tracking-tight break-words">
               {group.name}
             </h1>
             {group.description && (
@@ -293,31 +293,32 @@ export default function GroupDetails() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <button
                 onClick={() => {
                   setEditingExpense(null);
                   setIsAddExpenseOpen(true);
                 }}
-                className="px-4 py-2 rounded-xl gradient-brand text-white font-bold text-xs shadow-md shadow-[#6654D9]/30 hover:brightness-105 active:scale-95 transition-all flex items-center gap-1.5"
+                className="flex-1 sm:flex-initial px-3.5 sm:px-4 py-2.5 sm:py-2 rounded-xl gradient-brand text-white font-bold text-xs shadow-md shadow-[#6654D9]/30 hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-1.5 min-h-[40px]"
               >
-                <Plus className="w-4 h-4 stroke-[3]" />
-                <span>Add Expense</span>
+                <Plus className="w-4 h-4 stroke-[3] shrink-0" />
+                <span className="whitespace-nowrap">Add Expense</span>
               </button>
               <button
                 onClick={() => {
                   setSettlePrefill({});
                   setIsSettleUpOpen(true);
                 }}
-                className="px-4 py-2 rounded-xl gradient-emerald text-white font-bold text-xs shadow-md shadow-emerald-600/30 hover:brightness-105 active:scale-95 transition-all flex items-center gap-1.5"
+                className="flex-1 sm:flex-initial px-3.5 sm:px-4 py-2.5 sm:py-2 rounded-xl gradient-emerald text-white font-bold text-xs shadow-md shadow-emerald-600/30 hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-1.5 min-h-[40px]"
               >
-                <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
-                <span>Settle Up</span>
+                <CheckCircle2 className="w-4 h-4 stroke-[2.5] shrink-0" />
+                <span className="whitespace-nowrap">Settle Up</span>
               </button>
               <button
                 onClick={() => setIsInviteOpen(true)}
-                className="p-2 rounded-xl bg-[#F0EFF9] dark:bg-[#29294D] text-[#17172B] dark:text-white hover:bg-[#E4E2F6] dark:hover:bg-[#33335C] transition-colors"
+                className="h-[40px] w-[40px] rounded-xl bg-[#F0EFF9] dark:bg-[#29294D] text-[#17172B] dark:text-white hover:bg-[#E4E2F6] dark:hover:bg-[#33335C] transition-colors flex items-center justify-center shrink-0"
                 title="Invite Member"
+                aria-label="Invite Member"
               >
                 <UserPlus className="w-4 h-4" />
               </button>
@@ -326,7 +327,7 @@ export default function GroupDetails() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)] overflow-x-auto gap-2 -mb-2 pt-2">
+        <div className="flex border-b border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)] overflow-x-auto no-scrollbar gap-1 sm:gap-2 -mx-4 px-4 sm:mx-0 sm:px-0 -mb-2 pt-1">
           {[
             { id: 'expenses', label: 'Expenses', icon: Receipt, count: expenses.length },
             { id: 'balances', label: 'Smart Balances', icon: Scale, count: balances?.simplifiedDebts?.length },
@@ -379,7 +380,7 @@ export default function GroupDetails() {
                 className="w-full pl-10 pr-3.5 py-2 bg-white dark:bg-[#21213E] border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)] rounded-xl text-xs font-semibold placeholder-[#7E7D9C] text-[#17172B] dark:text-white shadow-sm"
               />
             </div>
-            <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1">
+            <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar pb-0.5 -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
               {['All', 'Food', 'Travel', 'Rent', 'Utilities', 'Groceries', 'Entertainment'].map((cat) => (
                 <button
                   key={cat}
@@ -407,21 +408,19 @@ export default function GroupDetails() {
                 <div key={exp.id} className="transition-colors hover:bg-[#F0EFF9]/50 dark:hover:bg-[#29294D]/50">
                   <div
                     onClick={() => setExpandedExpenseId(isExpanded ? null : exp.id)}
-                    className="p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer"
+                    className="p-3.5 sm:p-5 flex items-start sm:items-center justify-between gap-2.5 sm:gap-4 cursor-pointer"
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[#6654D9]/10 text-[#6654D9] dark:text-[#917FF2] flex items-center justify-center shrink-0 border border-[#6654D9]/20">
-                        <Receipt className="w-5 h-5" />
+                    <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#6654D9]/10 text-[#6654D9] dark:text-[#917FF2] flex items-center justify-center shrink-0 border border-[#6654D9]/20 mt-0.5 sm:mt-0">
+                        <Receipt className="w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <h4 className="font-extrabold text-sm sm:text-base text-[#17172B] dark:text-white truncate">
                           {exp.title}
                         </h4>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#7E7D9C] dark:text-[#A5A4BF] mt-0.5">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-[#7E7D9C] dark:text-[#A5A4BF] mt-0.5">
                           <CategoryBadge categoryId={exp.category} size="xs" />
-                          <span>•</span>
                           <span>{formatDate(exp.expense_date)}</span>
-                          <span>•</span>
                           <span className="font-semibold text-[#17172B] dark:text-[#DCD6FF]">
                             Paid by <strong>{exp.paid_by_name}</strong>
                           </span>
@@ -429,7 +428,7 @@ export default function GroupDetails() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4 shrink-0">
+                    <div className="flex items-center gap-2 sm:gap-4 shrink-0">
                       <div className="text-right">
                         <p className="font-black text-sm sm:text-base text-[#17172B] dark:text-white">
                           {formatCurrency(exp.amount)}
@@ -647,7 +646,66 @@ export default function GroupDetails() {
               Member Net Balance Overview
             </h4>
 
-            <div className="campus-card overflow-hidden">
+            {/* Mobile Card View (< sm) */}
+            <div className="sm:hidden space-y-2.5">
+              {balances?.memberBalances?.map((mb) => {
+                const isOwed = mb.netBalance > 0.01;
+                const owes = mb.netBalance < -0.01;
+
+                return (
+                  <div key={mb.user.id} className="campus-card p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img
+                          src={
+                            mb.user.avatar_url ||
+                            `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${mb.user.name}`
+                          }
+                          className="w-9 h-9 rounded-full object-cover shrink-0 ring-2 ring-[#6654D9]/20"
+                          alt={mb.user.name}
+                        />
+                        <div className="min-w-0">
+                          <span className="font-extrabold text-sm text-[#17172B] dark:text-white block truncate">
+                            {mb.user.name} {mb.user.id === user?.id ? '(You)' : ''}
+                          </span>
+                          <span className="text-[10px] text-[#7E7D9C] font-mono block truncate">
+                            {mb.user.upi_id || mb.user.email}
+                          </span>
+                        </div>
+                      </div>
+                      <span
+                        className={`px-2.5 py-1 rounded-lg font-black text-xs shrink-0 ${
+                          isOwed
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
+                            : owes
+                            ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60'
+                            : 'bg-[#F0EFF9] dark:bg-[#29294D] text-[#636280] dark:text-[#A5A4BF]'
+                        }`}
+                      >
+                        {isOwed
+                          ? `+${formatCurrency(mb.netBalance)}`
+                          : owes
+                          ? `-${formatCurrency(Math.abs(mb.netBalance))}`
+                          : '₹0.00'}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#EAE9F5] dark:border-[rgba(145,127,242,0.14)] text-[11px]">
+                      <div>
+                        <span className="text-[#7E7D9C] font-bold uppercase text-[9px] tracking-wider block">Total Paid</span>
+                        <span className="font-extrabold text-[#17172B] dark:text-[#DCD6FF]">{formatCurrency(mb.totalPaid)}</span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[#7E7D9C] font-bold uppercase text-[9px] tracking-wider block">Total Owed</span>
+                        <span className="font-extrabold text-[#17172B] dark:text-[#DCD6FF]">{formatCurrency(mb.totalOwed)}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop/Tablet Table View (sm+) */}
+            <div className="hidden sm:block campus-card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-[#F0EFF9] dark:bg-[#1D1D35] border-b border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)] text-[#7E7D9C] dark:text-[#A5A4BF] uppercase tracking-wider font-black">
@@ -798,16 +856,16 @@ export default function GroupDetails() {
 
       {/* TAB 4: MEMBERS & SETTINGS */}
       {activeTab === 'members' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
           {/* Members list */}
-          <div className="md:col-span-2 space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="lg:col-span-2 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-black text-base text-[#17172B] dark:text-white">
                 Group Members ({members.length})
               </h3>
               <button
                 onClick={() => setIsInviteOpen(true)}
-                className="px-3.5 py-1.5 rounded-xl gradient-brand text-white font-bold text-xs flex items-center gap-1.5 shadow-sm"
+                className="px-3.5 py-2 rounded-xl gradient-brand text-white font-bold text-xs flex items-center gap-1.5 shadow-sm"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>Invite Friend</span>
@@ -816,14 +874,15 @@ export default function GroupDetails() {
 
             <div className="campus-card divide-y divide-[#EAE9F5] dark:divide-[rgba(145,127,242,0.16)] overflow-hidden">
               {members.map((m) => (
-                <div key={m.id} className="p-4 flex items-center justify-between gap-3">
+                <div key={m.id} className="p-3.5 sm:p-4 flex flex-col xs:flex-row xs:items-center justify-between gap-2 xs:gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <img
                       src={m.avatar_url || `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${m.name}`}
                       className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-[#6654D9]/20"
+                      alt={m.name}
                     />
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="font-extrabold text-sm text-[#17172B] dark:text-white truncate">{m.name}</span>
                         {m.id === user?.id && (
                           <span className="text-[10px] font-black bg-[#6654D9]/15 text-[#6654D9] dark:text-[#DCD6FF] px-2 py-0.5 rounded-md">
@@ -839,7 +898,7 @@ export default function GroupDetails() {
                       <p className="text-xs text-[#7E7D9C] font-mono truncate">{m.upi_id || m.email}</p>
                     </div>
                   </div>
-                  <span className="text-xs text-[#7E7D9C] font-medium shrink-0">
+                  <span className="text-[11px] text-[#7E7D9C] font-medium shrink-0 pl-[52px] xs:pl-0">
                     Joined {formatDate(m.joined_at)}
                   </span>
                 </div>

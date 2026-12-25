@@ -36,9 +36,9 @@ export default function Activity() {
   });
 
   return (
-    <div className="p-4 sm:p-8 space-y-6 max-w-5xl mx-auto pb-28 lg:pb-12 transition-colors duration-200">
+    <div className="px-3.5 pt-4 sm:px-6 sm:pt-6 lg:p-8 app-pb-mobile-nav space-y-5 sm:space-y-6 max-w-5xl mx-auto transition-colors duration-200 min-w-0">
       <div>
-        <h1 className="text-2xl font-black text-[#17172B] dark:text-white tracking-tight">
+        <h1 className="text-[clamp(1.3rem,4vw,1.5rem)] font-black text-[#17172B] dark:text-white tracking-tight">
           Recent Activity & History
         </h1>
         <p className="text-xs sm:text-sm text-[#7E7D9C] dark:text-[#A5A4BF] font-semibold">
@@ -59,16 +59,16 @@ export default function Activity() {
           />
         </div>
 
-        <div className="flex items-center gap-1.5 bg-[#F0EFF9] dark:bg-[#21213E] p-1 rounded-xl">
+        <div className="w-full sm:w-auto flex items-center gap-1 bg-[#F0EFF9] dark:bg-[#21213E] p-1 rounded-xl overflow-x-auto no-scrollbar">
           {[
-            { id: 'all', label: 'All Activity' },
-            { id: 'expense', label: 'Expenses Only' },
-            { id: 'settlement', label: 'Settlements Only' },
+            { id: 'all', label: 'All' },
+            { id: 'expense', label: 'Expenses' },
+            { id: 'settlement', label: 'Settlements' },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setTypeFilter(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              className={`flex-1 sm:flex-initial whitespace-nowrap px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition-all ${
                 typeFilter === tab.id
                   ? 'bg-[#6654D9] text-white shadow-sm'
                   : 'text-[#636280] dark:text-[#A5A4BF] hover:text-[#17172B] dark:hover:text-white'
@@ -89,31 +89,29 @@ export default function Activity() {
           return (
             <div
               key={tx.id}
-              className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-[#F0EFF9]/50 dark:hover:bg-[#29294D]/50 transition-colors"
+              className="p-3.5 sm:p-5 flex items-start sm:items-center justify-between gap-3 hover:bg-[#F0EFF9]/50 dark:hover:bg-[#29294D]/50 transition-colors"
             >
-              <div className="flex items-center gap-3.5 min-w-0">
+              <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                 {isExpense ? (
-                  <div className="w-10 h-10 rounded-xl bg-[#6654D9]/10 text-[#6654D9] dark:text-[#917FF2] flex items-center justify-center shrink-0 border border-[#6654D9]/20">
-                    <Receipt className="w-5 h-5" />
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#6654D9]/10 text-[#6654D9] dark:text-[#917FF2] flex items-center justify-center shrink-0 border border-[#6654D9]/20 mt-0.5 sm:mt-0">
+                    <Receipt className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                 ) : (
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20">
-                    <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20 mt-0.5 sm:mt-0">
+                    <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                   </div>
                 )}
 
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="font-black text-sm text-[#17172B] dark:text-white truncate">
                     {tx.title}
                   </p>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#7E7D9C] dark:text-[#A5A4BF] mt-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-[#7E7D9C] dark:text-[#A5A4BF] mt-0.5">
                     <span className="font-black text-[#6654D9] dark:text-[#DCD6FF] bg-[#6654D9]/10 dark:bg-[#6654D9]/20 px-2 py-0.5 rounded text-[10px]">
                       {tx.groupName}
                     </span>
-                    <span>•</span>
                     <span className="font-medium">{formatDate(tx.date)}</span>
-                    <span>•</span>
-                    <span className="font-semibold text-[#17172B] dark:text-[#DCD6FF]">
+                    <span className="font-semibold text-[#17172B] dark:text-[#DCD6FF] w-full xs:w-auto">
                       {isExpense
                         ? `${tx.paidBy?.name} paid ${formatCurrency(tx.amount)}`
                         : `${tx.payer?.name} settled ${formatCurrency(tx.amount)} with ${tx.receiver?.name}`}

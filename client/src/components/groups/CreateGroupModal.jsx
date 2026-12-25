@@ -53,27 +53,29 @@ export default function CreateGroupModal({ isOpen, onClose, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto animate-fade-in">
-      <div className="relative w-full max-w-md bg-white dark:bg-[#21213E] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.2)] overflow-hidden my-0 sm:my-8 transition-all">
-        <div className="gradient-brand p-5 text-white flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-black flex items-center gap-2">
-              <Users className="w-5 h-5 stroke-[2.5]" />
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+      <div className="relative w-full max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-[#21213E] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.2)] overflow-hidden transition-all">
+        <div className="gradient-brand px-4 py-4 sm:p-5 text-white flex items-center justify-between shrink-0">
+          <div className="min-w-0 pr-2">
+            <h2 className="text-base sm:text-lg font-black flex items-center gap-2">
+              <Users className="w-5 h-5 stroke-[2.5] shrink-0" />
               <span>Create New Group</span>
             </h2>
-            <p className="text-xs text-[#DCD6FF] mt-0.5 font-medium">
+            <p className="text-[11px] sm:text-xs text-[#DCD6FF] mt-0.5 font-medium">
               Organize shared expenses with your college peers
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 hover:bg-white/20 rounded-full transition-colors"
+            aria-label="Close modal"
+            className="w-9 h-9 flex items-center justify-center hover:bg-white/20 rounded-full transition-colors shrink-0"
           >
             <X className="w-5 h-5 text-white" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4 overflow-y-auto flex-1 overscroll-contain">
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2 font-bold">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
@@ -99,7 +101,7 @@ export default function CreateGroupModal({ isOpen, onClose, onSuccess }) {
             <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
               Category
             </label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 xs:grid-cols-2 gap-2">
               {GROUP_CATEGORIES.map((cat) => (
                 <button
                   key={cat.id}

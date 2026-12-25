@@ -119,6 +119,10 @@ export function AuthProvider({ children }) {
           role: 'admin',
         })
       );
+    } else {
+      // Clear any previous admin token on this browser so requests never leak across accounts
+      localStorage.removeItem('campussplit_admin_token');
+      localStorage.removeItem('campussplit_admin_user');
     }
 
     return data.user;
@@ -126,6 +130,8 @@ export function AuthProvider({ children }) {
 
   const register = async (userData) => {
     const data = await authApi.register(userData);
+    localStorage.removeItem('campussplit_admin_token');
+    localStorage.removeItem('campussplit_admin_user');
     setUser(data.user);
     setToken(data.token);
     setAuthToken(data.token);
@@ -138,9 +144,15 @@ export function AuthProvider({ children }) {
     setToken(null);
     setAuthToken(null);
     localStorage.removeItem('campussplit_user');
+    localStorage.removeItem('campussplit_admin_token');
+    localStorage.removeItem('campussplit_admin_user');
   };
 
   const setAuthSession = (userData, userToken) => {
+    if (!userData?.is_admin) {
+      localStorage.removeItem('campussplit_admin_token');
+      localStorage.removeItem('campussplit_admin_user');
+    }
     setUser(userData);
     setToken(userToken);
     setAuthToken(userToken);

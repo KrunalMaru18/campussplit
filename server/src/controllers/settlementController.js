@@ -92,9 +92,9 @@ exports.deleteSettlement = async (req, res) => {
 
     const item = existing.rows[0];
     if (req.user.id !== item.payer_id && req.user.id !== item.receiver_id) {
-      // Check if group admin
+      // Check if group admin (single quotes required for PostgreSQL string literal compatibility)
       const adminCheck = await query(
-        'SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2 AND role = "admin"',
+        "SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2 AND role = 'admin'",
         [item.group_id, req.user.id]
       );
       if (adminCheck.rows.length === 0) {

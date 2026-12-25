@@ -130,9 +130,9 @@ export default function JoinGroupDirect() {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black text-slate-900 dark:text-white flex items-center justify-center p-4 py-12 relative overflow-hidden transition-colors duration-200">
+    <div className="min-h-screen min-h-dvh bg-[#F7F7FC] dark:bg-[#17172B] text-[#17172B] dark:text-white flex items-center justify-center app-auth-safe relative overflow-x-clip transition-colors duration-200">
       {/* Top right theme toggle */}
-      <div className="absolute top-6 right-6 z-20">
+      <div className="absolute app-auth-toggle-safe sm:right-6 z-20">
         <button
           type="button"
           onClick={toggleTheme}
@@ -146,7 +146,7 @@ export default function JoinGroupDirect() {
       {/* Decorative ambient gradients */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div className="relative w-full max-w-lg bg-white dark:bg-black backdrop-blur-xl rounded-3xl shadow-2xl border border-slate-200 dark:border-neutral-800 p-6 sm:p-8 space-y-6">
+      <div className="relative w-full max-w-lg bg-white dark:bg-[#21213E] backdrop-blur-xl rounded-3xl shadow-2xl border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.2)] p-4 sm:p-8 space-y-5 sm:space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-1.5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-xs font-bold tracking-wide uppercase">

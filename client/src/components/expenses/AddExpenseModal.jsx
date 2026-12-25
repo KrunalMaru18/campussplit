@@ -276,28 +276,30 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto animate-fade-in">
-      <div className="relative w-full max-w-lg bg-white dark:bg-[#21213E] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.2)] overflow-hidden my-0 sm:my-8 transition-all">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+      <div className="relative w-full max-w-lg max-h-[92dvh] flex flex-col bg-white dark:bg-[#21213E] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.2)] overflow-hidden transition-all">
         {/* Modal Header */}
-        <div className="gradient-brand p-5 text-white flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-black tracking-tight">
+        <div className="gradient-brand px-4 py-4 sm:p-5 text-white flex items-center justify-between shrink-0">
+          <div className="min-w-0 pr-2">
+            <h2 className="text-base sm:text-lg font-black tracking-tight">
               {editingExpense ? 'Edit Expense' : 'Add New Expense'}
             </h2>
-            <p className="text-xs text-[#DCD6FF] mt-0.5 font-medium">
+            <p className="text-[11px] sm:text-xs text-[#DCD6FF] mt-0.5 font-medium">
               Record a shared bill and split it smartly with your group
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 hover:bg-white/20 rounded-full transition-colors"
+            aria-label="Close modal"
+            className="w-9 h-9 flex items-center justify-center hover:bg-white/20 rounded-full transition-colors shrink-0"
           >
             <X className="w-5 h-5 text-white" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4 overflow-y-auto flex-1 overscroll-contain">
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2 font-bold">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
@@ -413,42 +415,42 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
             <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-2">
               Splitting Method
             </label>
-            <div className="grid grid-cols-3 gap-1.5 bg-[#F0EFF9] dark:bg-[#17172B] p-1.5 rounded-xl border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.2)]">
+            <div className="grid grid-cols-3 gap-1 bg-[#F0EFF9] dark:bg-[#17172B] p-1 rounded-xl border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.2)]">
               <button
                 type="button"
                 onClick={() => setSplitType('EQUAL')}
-                className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all ${
+                className={`flex items-center justify-center gap-1 py-2.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all ${
                   splitType === 'EQUAL'
                     ? 'bg-[#6654D9] text-white shadow-sm'
                     : 'text-[#636280] dark:text-[#A5A4BF] hover:text-[#17172B] dark:hover:text-white'
                 }`}
               >
-                <Divide className="w-3.5 h-3.5" />
+                <Divide className="w-3.5 h-3.5 shrink-0" />
                 <span>Equal</span>
               </button>
               <button
                 type="button"
                 onClick={() => setSplitType('UNEQUAL')}
-                className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all ${
+                className={`flex items-center justify-center gap-1 py-2.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all ${
                   splitType === 'UNEQUAL'
                     ? 'bg-[#6654D9] text-white shadow-sm'
                     : 'text-[#636280] dark:text-[#A5A4BF] hover:text-[#17172B] dark:hover:text-white'
                 }`}
               >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>Custom (₹)</span>
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Custom (₹)</span>
               </button>
               <button
                 type="button"
                 onClick={() => setSplitType('PERCENTAGE')}
-                className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all ${
+                className={`flex items-center justify-center gap-1 py-2.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all ${
                   splitType === 'PERCENTAGE'
                     ? 'bg-[#6654D9] text-white shadow-sm'
                     : 'text-[#636280] dark:text-[#A5A4BF] hover:text-[#17172B] dark:hover:text-white'
                 }`}
               >
-                <Percent className="w-3.5 h-3.5" />
-                <span>Share (%)</span>
+                <Percent className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Share (%)</span>
               </button>
             </div>
           </div>
@@ -517,9 +519,9 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
                 </div>
                 <div className="space-y-2 max-h-44 overflow-y-auto">
                   {members.map((m) => (
-                    <div key={m.id} className="flex items-center justify-between gap-3 text-xs">
-                      <span className="font-bold text-[#17172B] dark:text-white truncate w-36">{m.name}</span>
-                      <div className="flex items-center gap-1.5 w-32">
+                    <div key={m.id} className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-bold text-[#17172B] dark:text-white truncate min-w-0 flex-1">{m.name}</span>
+                      <div className="flex items-center gap-1 w-28 shrink-0">
                         <span className="text-[#6654D9] dark:text-[#917FF2] font-black">₹</span>
                         <input
                           type="number"
@@ -554,12 +556,12 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
                     const pctVal = parseFloat(memberSplits[m.id]?.percentage || 0);
                     const calcRupees = totalAmountNum > 0 ? ((pctVal / 100) * totalAmountNum).toFixed(2) : '0';
                     return (
-                      <div key={m.id} className="flex items-center justify-between gap-3 text-xs">
-                        <div className="w-32 min-w-0">
+                      <div key={m.id} className="flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0 flex-1">
                           <span className="font-bold text-[#17172B] dark:text-white block truncate">{m.name}</span>
                           <span className="text-[10px] text-[#7E7D9C]">≈ {formatCurrency(calcRupees)}</span>
                         </div>
-                        <div className="flex items-center gap-1.5 w-24">
+                        <div className="flex items-center gap-1 w-24 shrink-0">
                           <input
                             type="number"
                             step="0.1"
@@ -595,18 +597,18 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, initialGro
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)]">
+          <div className="pt-3 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3 border-t border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.3)] text-[#636280] dark:text-[#A5A4BF] font-bold text-xs hover:bg-[#F0EFF9] dark:hover:bg-[#17172B] transition-colors"
+              className="px-4 py-2.5 rounded-xl border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.3)] text-[#636280] dark:text-[#A5A4BF] font-bold text-xs hover:bg-[#F0EFF9] dark:hover:bg-[#17172B] transition-colors min-h-[42px]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-xl gradient-brand text-white font-black text-xs shadow-md shadow-[#6654D9]/30 hover:brightness-105 active:scale-95 disabled:opacity-50 transition-all flex items-center gap-1.5"
+              className="px-6 py-2.5 rounded-xl gradient-brand text-white font-black text-xs shadow-md shadow-[#6654D9]/30 hover:brightness-105 active:scale-95 disabled:opacity-50 transition-all flex items-center justify-center gap-1.5 min-h-[42px]"
             >
               {loading ? (
                 <span>Saving...</span>

@@ -34,9 +34,13 @@ export default function Dashboard({ onOpenAddExpense, onOpenCreateGroup, onOpenJ
 
   const loadDashboard = async (silent = false) => {
     try {
-      if (!silent) setLoading(true);
+      if (!silent) {
+        setLoading(true);
+        setError('');
+      }
       const data = await analyticsApi.getDashboard();
       setSummary(data);
+      setError('');
     } catch (err) {
       console.error('Failed to load dashboard:', err);
       if (!silent) setError(err.message || 'Failed to load dashboard data.');
@@ -56,12 +60,14 @@ export default function Dashboard({ onOpenAddExpense, onOpenCreateGroup, onOpenJ
     window.addEventListener('campussplit:balance_change', handleRealTimeUpdate);
     window.addEventListener('campussplit:activity', handleRealTimeUpdate);
     window.addEventListener('expense-updated', handleRealTimeUpdate);
+    window.addEventListener('groups-updated', handleRealTimeUpdate);
 
     return () => {
       window.removeEventListener('campussplit:settlement', handleRealTimeUpdate);
       window.removeEventListener('campussplit:balance_change', handleRealTimeUpdate);
       window.removeEventListener('campussplit:activity', handleRealTimeUpdate);
       window.removeEventListener('expense-updated', handleRealTimeUpdate);
+      window.removeEventListener('groups-updated', handleRealTimeUpdate);
     };
   }, []);
 
@@ -116,12 +122,39 @@ export default function Dashboard({ onOpenAddExpense, onOpenCreateGroup, onOpenJ
     );
   }
 
+  if (!loading && error && !summary) {
+    return (
+      <div className="p-4 sm:p-8 max-w-2xl mx-auto">
+        <div className="campus-card p-8 text-center space-y-4 border-amber-300 dark:border-amber-800">
+          <AlertCircle className="w-12 h-12 text-amber-500 mx-auto" />
+          <div className="space-y-1">
+            <h2 className="text-lg font-black text-[#17172B] dark:text-white">
+              Unable to load your dashboard
+            </h2>
+            <p className="text-xs sm:text-sm text-[#7E7D9C] dark:text-[#A5A4BF] font-medium">
+              {error}
+            </p>
+            <p className="text-xs text-[#7E7D9C] dark:text-[#A5A4BF]">
+              Your saved groups and expenses have not been deleted. Please retry connecting to the server.
+            </p>
+          </div>
+          <button
+            onClick={() => loadDashboard()}
+            className="px-5 py-2.5 rounded-xl gradient-brand text-white font-bold text-xs shadow-md active:scale-95 transition-all"
+          >
+            Retry Sync
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const netBalance = summary?.netBalance || 0;
   const isNetPositive = netBalance > 0.01;
   const isNetNegative = netBalance < -0.01;
 
   return (
-    <div className="p-4 sm:p-8 space-y-8 max-w-7xl mx-auto pb-28 lg:pb-12 transition-colors duration-200">
+    <div className="px-3.5 pt-4 sm:px-6 sm:pt-6 lg:p-8 app-pb-mobile-nav space-y-5 sm:space-y-8 max-w-7xl mx-auto transition-colors duration-200 min-w-0">
       {/* Network / Connection Error Banner */}
       {error && (
         <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-amber-900 dark:text-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
@@ -139,18 +172,18 @@ export default function Dashboard({ onOpenAddExpense, onOpenCreateGroup, onOpenJ
       )}
 
       {/* Hero Welcome & Financial Summary Banner */}
-      <div className="relative overflow-hidden rounded-3xl gradient-brand p-6 sm:p-8 text-white shadow-xl shadow-[#6654D9]/20">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl gradient-brand p-5 sm:p-8 text-white shadow-xl shadow-[#6654D9]/20">
         {/* Subtle geometric background accents */}
         <div className="absolute -right-8 -bottom-8 w-72 h-72 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
         <div className="absolute right-40 -top-12 w-56 h-56 bg-[#DCD6FF]/20 rounded-full blur-2xl pointer-events-none"></div>
 
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-bold text-[#DCD6FF]">
-              <Calendar className="w-3.5 h-3.5 text-[#DCD6FF]" />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+          <div className="space-y-1.5 sm:space-y-2 min-w-0">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] sm:text-xs font-bold text-[#DCD6FF]">
+              <Calendar className="w-3.5 h-3.5 text-[#DCD6FF] shrink-0" />
               <span>{todayFormatted}</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+            <h2 className="text-[clamp(1.3rem,4.5vw,1.875rem)] font-black tracking-tight leading-tight">
               {greeting}, {user?.name || 'Student'}! 👋
             </h2>
             <p className="text-xs sm:text-sm text-purple-100/90 max-w-xl font-medium leading-relaxed">
@@ -159,24 +192,24 @@ export default function Dashboard({ onOpenAddExpense, onOpenCreateGroup, onOpenJ
           </div>
 
           {/* Quick Action Pill Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+          <div className="grid grid-cols-2 xs:flex xs:flex-wrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto">
             <button
               onClick={onOpenAddExpense}
-              className="px-4 py-2.5 rounded-xl bg-white text-[#6654D9] font-black text-xs sm:text-sm shadow-md hover:bg-[#F7F7FC] active:scale-95 transition-all flex items-center gap-1.5"
+              className="col-span-2 xs:col-span-1 px-4 py-2.5 rounded-xl bg-white text-[#6654D9] font-black text-xs sm:text-sm shadow-md hover:bg-[#F7F7FC] active:scale-95 transition-all flex items-center justify-center gap-1.5 min-h-[40px]"
             >
-              <Plus className="w-4 h-4 stroke-[3]" />
+              <Plus className="w-4 h-4 stroke-[3] shrink-0" />
               <span>Add Expense</span>
             </button>
             <button
               onClick={onOpenCreateGroup}
-              className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-bold text-xs sm:text-sm border border-white/20 active:scale-95 transition-all flex items-center gap-1.5"
+              className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-bold text-xs sm:text-sm border border-white/20 active:scale-95 transition-all flex items-center justify-center gap-1.5 min-h-[40px]"
             >
-              <Users2 className="w-4 h-4" />
+              <Users2 className="w-4 h-4 shrink-0" />
               <span>New Group</span>
             </button>
             <button
               onClick={onOpenJoinGroup}
-              className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-bold text-xs sm:text-sm border border-white/20 active:scale-95 transition-all"
+              className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-bold text-xs sm:text-sm border border-white/20 active:scale-95 transition-all flex items-center justify-center min-h-[40px]"
             >
               <span>Join Group</span>
             </button>
@@ -184,85 +217,85 @@ export default function Dashboard({ onOpenAddExpense, onOpenCreateGroup, onOpenJ
         </div>
       </div>
 
-      {/* 4 Financial Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      {/* 4 Financial Metric Cards (2x2 native app feel on mobile, 4-col on desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
         {/* Total Group Expenses */}
-        <div className="campus-card p-5 flex flex-col justify-between">
+        <div className="campus-card p-3.5 sm:p-5 flex flex-col justify-between min-w-0">
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-black text-[#636280] dark:text-[#A5A4BF] uppercase tracking-wider">
+            <div className="flex items-center justify-between gap-1.5 mb-2 sm:mb-3">
+              <span className="text-[10px] sm:text-[11px] font-black text-[#636280] dark:text-[#A5A4BF] uppercase tracking-wider truncate">
                 Total Expenses
               </span>
-              <div className="w-8 h-8 rounded-xl bg-[#6654D9]/10 text-[#6654D9] dark:text-[#917FF2] flex items-center justify-center">
-                <Wallet className="w-4 h-4" />
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#6654D9]/10 text-[#6654D9] dark:text-[#917FF2] flex items-center justify-center shrink-0">
+                <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </div>
             </div>
-            <p className="text-2xl font-black text-[#17172B] dark:text-white tracking-tight">
+            <p className="text-[clamp(1.05rem,4vw,1.5rem)] font-black text-[#17172B] dark:text-white tracking-tight break-words">
               {formatCurrency(summary?.totalGroupExpenses || 0)}
             </p>
           </div>
-          <p className="text-xs text-[#7E7D9C] dark:text-[#A5A4BF] mt-3 font-semibold flex items-center gap-1">
-            <span>Across all {summary?.activeGroups?.length || 0} active groups</span>
+          <p className="text-[10px] sm:text-xs text-[#7E7D9C] dark:text-[#A5A4BF] mt-2 sm:mt-3 font-semibold leading-tight">
+            {summary?.activeGroups?.length || 0} active {(summary?.activeGroups?.length || 0) === 1 ? 'group' : 'groups'}
           </p>
         </div>
 
         {/* Total Paid by Me */}
-        <div className="campus-card p-5 flex flex-col justify-between">
+        <div className="campus-card p-3.5 sm:p-5 flex flex-col justify-between min-w-0">
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-black text-[#636280] dark:text-[#A5A4BF] uppercase tracking-wider">
-                Total Paid By Me
+            <div className="flex items-center justify-between gap-1.5 mb-2 sm:mb-3">
+              <span className="text-[10px] sm:text-[11px] font-black text-[#636280] dark:text-[#A5A4BF] uppercase tracking-wider truncate">
+                Paid By Me
               </span>
-              <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
               </div>
             </div>
-            <p className="text-2xl font-black text-[#17172B] dark:text-white tracking-tight">
+            <p className="text-[clamp(1.05rem,4vw,1.5rem)] font-black text-[#17172B] dark:text-white tracking-tight break-words">
               {formatCurrency(summary?.totalPaidByMe || 0)}
             </p>
           </div>
-          <p className="text-xs text-[#7E7D9C] dark:text-[#A5A4BF] mt-3 font-semibold">
-            Bills you personally fronted
+          <p className="text-[10px] sm:text-xs text-[#7E7D9C] dark:text-[#A5A4BF] mt-2 sm:mt-3 font-semibold leading-tight">
+            Bills you fronted
           </p>
         </div>
 
         {/* Amount Others Owe Me */}
-        <div className="campus-card p-5 flex flex-col justify-between border-emerald-500/30">
+        <div className="campus-card p-3.5 sm:p-5 flex flex-col justify-between border-emerald-500/30 min-w-0">
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+            <div className="flex items-center justify-between gap-1.5 mb-2 sm:mb-3">
+              <span className="text-[10px] sm:text-[11px] font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-wider truncate">
                 You Are Owed
               </span>
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                <TrendingUp className="w-4 h-4 stroke-[2.5]" />
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
               </div>
             </div>
-            <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">
+            <p className="text-[clamp(1.05rem,4vw,1.5rem)] font-black text-emerald-600 dark:text-emerald-400 tracking-tight break-words">
               {formatCurrency(summary?.amountOwedToMe || 0)}
             </p>
           </div>
-          <p className="text-xs text-emerald-700 dark:text-emerald-300 font-bold mt-3">
-            {summary?.amountOwedToMe > 0 ? 'Friends owe you back' : 'No pending receivables'}
+          <p className="text-[10px] sm:text-xs text-emerald-700 dark:text-emerald-300 font-bold mt-2 sm:mt-3 leading-tight">
+            {summary?.amountOwedToMe > 0 ? 'Friends owe you' : 'No receivables'}
           </p>
         </div>
 
         {/* Amount I Owe */}
-        <div className="campus-card p-5 flex flex-col justify-between border-rose-500/30">
+        <div className="campus-card p-3.5 sm:p-5 flex flex-col justify-between border-rose-500/30 min-w-0">
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-black text-rose-700 dark:text-rose-400 uppercase tracking-wider">
+            <div className="flex items-center justify-between gap-1.5 mb-2 sm:mb-3">
+              <span className="text-[10px] sm:text-[11px] font-black text-rose-700 dark:text-rose-400 uppercase tracking-wider truncate">
                 You Owe
               </span>
-              <div className="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-                <TrendingDown className="w-4 h-4 stroke-[2.5]" />
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                <TrendingDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
               </div>
             </div>
-            <p className="text-2xl font-black text-[#FF5A79] tracking-tight">
+            <p className="text-[clamp(1.05rem,4vw,1.5rem)] font-black text-[#FF5A79] tracking-tight break-words">
               {formatCurrency(summary?.amountIOwe || 0)}
             </p>
           </div>
-          <p className="text-xs text-rose-700 dark:text-rose-300 font-bold mt-3">
-            {summary?.amountIOwe > 0 ? 'Pending debts to settle' : 'Zero pending debts'}
+          <p className="text-[10px] sm:text-xs text-rose-700 dark:text-rose-300 font-bold mt-2 sm:mt-3 leading-tight">
+            {summary?.amountIOwe > 0 ? 'Pending to settle' : 'Zero debts'}
           </p>
         </div>
       </div>
@@ -460,15 +493,15 @@ export default function Dashboard({ onOpenAddExpense, onOpenCreateGroup, onOpenJ
           </div>
 
           {/* Quick Search Input */}
-          <div className="flex items-center gap-3">
-            <div className="relative">
+          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+            <div className="relative flex-1 sm:flex-initial min-w-0">
               <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-[#7E7D9C]" />
               <input
                 type="text"
                 placeholder="Search transactions..."
                 value={txSearch}
                 onChange={(e) => setTxSearch(e.target.value)}
-                className="pl-8 pr-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F0EFF9] dark:bg-[#29294D] border border-transparent focus:border-[#6654D9] text-[#17172B] dark:text-white placeholder-[#7E7D9C] transition-all"
+                className="w-full sm:w-56 pl-8 pr-3 py-2 rounded-xl text-xs font-semibold bg-[#F0EFF9] dark:bg-[#29294D] border border-transparent focus:border-[#6654D9] text-[#17172B] dark:text-white placeholder-[#7E7D9C] transition-all"
               />
             </div>
             <NavLink
@@ -489,31 +522,30 @@ export default function Dashboard({ onOpenAddExpense, onOpenCreateGroup, onOpenJ
             return (
               <div
                 key={tx.id}
-                className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-[#F0EFF9]/50 dark:hover:bg-[#29294D]/50 transition-colors"
+                className="p-3.5 sm:p-5 flex items-start sm:items-center justify-between gap-3 hover:bg-[#F0EFF9]/50 dark:hover:bg-[#29294D]/50 transition-colors"
               >
-                <div className="flex items-center gap-3.5 min-w-0">
+                <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                   {isExpense ? (
-                    <div className="w-10 h-10 rounded-xl bg-[#6654D9]/10 text-[#6654D9] dark:text-[#917FF2] flex items-center justify-center shrink-0 border border-[#6654D9]/20">
-                      <Receipt className="w-5 h-5" />
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#6654D9]/10 text-[#6654D9] dark:text-[#917FF2] flex items-center justify-center shrink-0 border border-[#6654D9]/20 mt-0.5 sm:mt-0">
+                      <Receipt className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                   ) : (
-                    <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20">
-                      <CheckCircle2 className="w-5 h-5" />
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20 mt-0.5 sm:mt-0">
+                      <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                   )}
 
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="font-extrabold text-sm text-[#17172B] dark:text-white truncate">
                       {tx.title}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#7E7D9C] dark:text-[#A5A4BF] mt-0.5">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-[#7E7D9C] dark:text-[#A5A4BF] mt-0.5">
                       <span className="font-black text-[#6654D9] dark:text-[#DCD6FF] bg-[#6654D9]/10 dark:bg-[#6654D9]/20 px-2 py-0.5 rounded-md text-[10px]">
                         {tx.groupName}
                       </span>
-                      <span>•</span>
                       <span className="font-medium">{formatDate(tx.date)}</span>
-                      <span>•</span>
-                      <span className="font-semibold text-[#17172B] dark:text-[#DCD6FF]">
+                      <span className="hidden xs:inline">•</span>
+                      <span className="font-semibold text-[#17172B] dark:text-[#DCD6FF] w-full xs:w-auto">
                         {isExpense
                           ? `${tx.paidBy?.name} paid ${formatCurrency(tx.amount)}`
                           : `${tx.payer?.name} settled ${formatCurrency(tx.amount)} with ${tx.receiver?.name}`}

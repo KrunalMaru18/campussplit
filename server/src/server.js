@@ -5,7 +5,7 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 dotenv.config();
 
-const { initDbClient, createTables, query } = require('./config/db');
+const { initDbClient, createTables, query, checkDatabaseHealth, closeDb, getDbType, isPersistentDb } = require('./config/db');
 const { seed } = require('./database/seed');
 const { initSocket } = require('./config/socket');
 
@@ -74,9 +74,32 @@ function getLocalNetworkIp() {
   return 'localhost';
 }
 
-// Health check & Network info
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', service: 'CampusSplit API Server', time: new Date() });
+// Health check endpoints (verify actual live DB connectivity without exposing credentials)
+app.get('/api/health', async (req, res) => {
+  const dbHealth = await checkDatabaseHealth();
+  const statusCode = dbHealth.connected ? 200 : 503;
+  res.status(statusCode).json({
+    status: dbHealth.connected ? 'ok' : 'degraded',
+    service: 'CampusSplit API Server',
+    time: new Date().toISOString(),
+    database: {
+      connected: dbHealth.connected,
+      type: dbHealth.dbType,
+      persistent: dbHealth.persistent,
+      latencyMs: dbHealth.latencyMs,
+      warnings: dbHealth.warnings,
+    },
+  });
+});
+
+app.get('/api/health/db', async (req, res) => {
+  const dbHealth = await checkDatabaseHealth();
+  const statusCode = dbHealth.connected ? 200 : 503;
+  res.status(statusCode).json({
+    status: dbHealth.connected ? 'ok' : 'error',
+    time: new Date().toISOString(),
+    ...dbHealth,
+  });
 });
 
 app.get('/api/network-info', (req, res) => {
@@ -120,23 +143,38 @@ async function start() {
     await initDbClient();
     await createTables();
 
-    // Auto-seed if database is empty
     const checkUsers = await query('SELECT COUNT(*) as count FROM users');
     const userCount = Number(checkUsers.rows[0]?.count || checkUsers.rows[0]?.['count(*)'] || 0);
+    const isProduction = process.env.NODE_ENV === 'production';
 
-    if (userCount === 0) {
-      console.log('⚡ Empty database detected. Seeding sample college data...');
-      await seed();
+    // NEVER auto-seed production databases (only seed empty local dev DBs unless AUTO_SEED=false)
+    const shouldAutoSeed =
+      userCount === 0 &&
+      ((!isProduction && process.env.AUTO_SEED !== 'false') || process.env.AUTO_SEED === 'true');
+    if (shouldAutoSeed) {
+      console.log('Empty local database detected. Seeding sample college data (non-destructive)...');
+      await seed({ reset: false });
     } else {
-      console.log(` Database already populated with ${userCount} users.`);
+      console.log(`[DB] Ready on ${getDbType()} (persistent=${isPersistentDb()}) with ${userCount} user(s).`);
     }
 
     const networkIp = getLocalNetworkIp();
     httpServer.listen(PORT, '0.0.0.0', () => {
-      console.log(`🚀 CampusSplit Real-Time API Server is running:`);
-      console.log(`   ➜ Local:   http://localhost:${PORT}`);
-      console.log(`   ➜ Network: http://${networkIp}:${PORT}`);
+      console.log(`CampusSplit Real-Time API Server is running:`);
+      console.log(`   Local:   http://localhost:${PORT}`);
+      console.log(`   Network: http://${networkIp}:${PORT}`);
+      console.log(`   DB Mode: ${getDbType()} (persistent=${isPersistentDb()})`);
     });
+
+    const shutdown = async (signal) => {
+      console.log(`[SERVER] Received ${signal}. Closing server and database connections...`);
+      httpServer.close(async () => {
+        await closeDb();
+        process.exit(0);
+      });
+    };
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
+    process.on('SIGINT', () => shutdown('SIGINT'));
   } catch (err) {
     console.error('Failed to start CampusSplit server:', err);
     process.exit(1);

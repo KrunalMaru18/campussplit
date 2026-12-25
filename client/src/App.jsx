@@ -126,18 +126,18 @@ function AppLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F7F7FC] dark:bg-[#17172B] text-[#17172B] dark:text-white font-sans transition-colors duration-200">
+    <div className="flex min-h-screen min-h-dvh bg-[#F7F7FC] dark:bg-[#17172B] text-[#17172B] dark:text-white font-sans transition-colors duration-200 overflow-x-clip">
       {/* Desktop Sidebar */}
       <Sidebar onOpenAddExpense={() => setIsAddExpenseOpen(true)} />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 max-w-full">
         <Navbar
           title={getPageTitle()}
           onOpenAddExpense={() => setIsAddExpenseOpen(true)}
         />
 
-        <main className="flex-1 overflow-x-hidden">
+        <main className="flex-1 min-w-0 overflow-x-clip app-content-offset-top">
           <React.Suspense fallback={<PageLoadingFallback />}>
             <Routes>
               <Route
@@ -174,13 +174,13 @@ function AppLayout() {
       <CreateGroupModal
         isOpen={isCreateGroupOpen}
         onClose={() => setIsCreateGroupOpen(false)}
-        onSuccess={() => window.location.reload()}
+        onSuccess={() => window.dispatchEvent(new Event('groups-updated'))}
       />
 
       <JoinGroupModal
         isOpen={isJoinGroupOpen}
         onClose={() => setIsJoinGroupOpen(false)}
-        onSuccess={() => window.location.reload()}
+        onSuccess={() => window.dispatchEvent(new Event('groups-updated'))}
       />
 
       {/* PWA 1-Tap Mobile Install Prompt */}

@@ -72,7 +72,7 @@ export default function InstallPrompt() {
   return (
     <>
       {/* Floating Installation Banner for Mobile & Desktop */}
-      <aside aria-label="Install CampusSplit App" className="fixed bottom-20 lg:bottom-6 right-4 left-4 sm:left-auto sm:right-6 sm:w-96 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
+      <aside aria-label="Install CampusSplit App" className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] lg:bottom-6 right-3 left-3 sm:left-auto sm:right-6 sm:w-96 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
         <div className="bg-gradient-to-r from-slate-900 to-purple-950 border border-purple-500/40 rounded-2xl p-4 shadow-2xl text-white backdrop-blur-xl relative overflow-hidden">
           {/* Decorative Glow */}
           <div className="absolute -right-6 -bottom-6 w-28 h-28 bg-purple-500/20 rounded-full blur-xl pointer-events-none"></div>

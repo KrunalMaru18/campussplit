@@ -66,9 +66,9 @@ export default function Signup() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 bg-[#F7F7FC] dark:bg-[#17172B] text-[#17172B] dark:text-white transition-colors duration-200 relative">
+    <div className="min-h-screen min-h-dvh flex flex-col justify-center app-auth-safe sm:px-6 lg:px-8 bg-[#F7F7FC] dark:bg-[#17172B] text-[#17172B] dark:text-white transition-colors duration-200 relative overflow-x-clip">
       {/* Top right theme toggle */}
-      <div className="absolute top-6 right-6">
+      <div className="absolute app-auth-toggle-safe sm:right-6">
         <button
           type="button"
           onClick={toggleTheme}
@@ -83,7 +83,7 @@ export default function Signup() {
         <div className="flex justify-center">
           <BrandLogo size="lg" showText={false} />
         </div>
-        <h1 className="text-3xl font-black text-[#17172B] dark:text-white tracking-tight">
+        <h1 className="text-[clamp(1.6rem,6vw,1.875rem)] font-black text-[#17172B] dark:text-white tracking-tight">
           Join <span className="text-[#6654D9] dark:text-[#917FF2]">CampusSplit</span>
         </h1>
         <p className="text-xs sm:text-sm text-[#7E7D9C] dark:text-[#A5A4BF] font-semibold">
@@ -91,8 +91,8 @@ export default function Signup() {
         </p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="campus-card py-8 px-6 sm:px-10 space-y-6 shadow-xl">
+      <div className="mt-6 sm:mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="campus-card py-6 px-5 sm:py-8 sm:px-10 space-y-5 sm:space-y-6 shadow-xl">
           {error && (
             <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2.5 font-bold">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
@@ -106,7 +106,7 @@ export default function Signup() {
               <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-2">
                 Choose Profile Avatar
               </label>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2.5">
                 {AVATAR_OPTIONS.map((url, i) => (
                   <button
                     key={i}

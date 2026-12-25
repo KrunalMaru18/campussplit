@@ -110,29 +110,31 @@ export default function SettleUpModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto animate-fade-in">
-      <div className="relative w-full max-w-md bg-white dark:bg-[#21213E] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.2)] overflow-hidden my-0 sm:my-8 transition-all">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+      <div className="relative w-full max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-[#21213E] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.2)] overflow-hidden transition-all">
         {/* Header */}
-        <div className="gradient-emerald p-5 text-white flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-black flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
+        <div className="gradient-emerald px-4 py-4 sm:p-5 text-white flex items-center justify-between shrink-0">
+          <div className="min-w-0 pr-2">
+            <h2 className="text-base sm:text-lg font-black flex items-center gap-2">
+              <CheckCircle2 className="w-5 h-5 stroke-[2.5] shrink-0" />
               <span>Settle Up Payment</span>
             </h2>
-            <p className="text-xs text-emerald-100 mt-0.5 font-medium">
+            <p className="text-[11px] sm:text-xs text-emerald-100 mt-0.5 font-medium">
               Record a payment to clear or reduce group balance
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 hover:bg-white/20 rounded-full transition-colors"
+            aria-label="Close modal"
+            className="w-9 h-9 flex items-center justify-center hover:bg-white/20 rounded-full transition-colors shrink-0"
           >
             <X className="w-5 h-5 text-white" />
           </button>
         </div>
 
         {/* Content */}
-        <form onSubmit={handleSettle} className="p-5 sm:p-6 space-y-4">
+        <form onSubmit={handleSettle} className="p-4 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4 overflow-y-auto flex-1 overscroll-contain">
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2 font-bold">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
@@ -181,7 +183,7 @@ export default function SettleUpModal({
           </div>
 
           {/* Selectors for Payer and Receiver */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
                 Who Paid?
@@ -241,11 +243,11 @@ export default function SettleUpModal({
             <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
               Payment Method
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => setPaymentMethod('UPI')}
-                className={`py-2 px-3 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-bold transition-all ${
+                className={`py-2.5 px-1.5 sm:px-3 rounded-xl border flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold transition-all ${
                   paymentMethod === 'UPI'
                     ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-200 shadow-sm'
                     : 'bg-white dark:bg-[#17172B] border-[#DCD6FF] dark:border-[rgba(145,127,242,0.2)] text-[#636280] dark:text-[#A5A4BF]'
@@ -321,7 +323,7 @@ export default function SettleUpModal({
           )}
 
           {/* Date & Note Grid */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-black text-[#17172B] dark:text-white uppercase tracking-wider mb-1.5">
                 Date
@@ -348,18 +350,18 @@ export default function SettleUpModal({
           </div>
 
           {/* Submit Buttons */}
-          <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)]">
+          <div className="pt-3 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3 border-t border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.3)] text-[#636280] dark:text-[#A5A4BF] font-bold text-xs hover:bg-[#F0EFF9] dark:hover:bg-[#17172B] transition-colors"
+              className="px-4 py-2.5 rounded-xl border border-[#DCD6FF] dark:border-[rgba(145,127,242,0.3)] text-[#636280] dark:text-[#A5A4BF] font-bold text-xs hover:bg-[#F0EFF9] dark:hover:bg-[#17172B] transition-colors min-h-[42px]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-xl gradient-emerald text-white font-black text-xs shadow-md shadow-emerald-600/30 hover:brightness-105 active:scale-95 disabled:opacity-50 transition-all flex items-center gap-1.5"
+              className="px-6 py-2.5 rounded-xl gradient-emerald text-white font-black text-xs shadow-md shadow-emerald-600/30 hover:brightness-105 active:scale-95 disabled:opacity-50 transition-all flex items-center justify-center gap-1.5 min-h-[42px]"
             >
               {loading ? <span>Recording...</span> : <span>Confirm Settlement</span>}
             </button>

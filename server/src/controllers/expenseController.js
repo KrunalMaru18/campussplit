@@ -1,5 +1,5 @@
 const { v4: uuidv4 } = require('uuid');
-const { query } = require('../config/db');
+const { query, withTransaction } = require('../config/db');
 const { emitToGroup, emitToUser, emitToAdmin, broadcastEvent } = require('../config/socket');
 
 /**
@@ -141,31 +141,32 @@ exports.createExpense = async (req, res) => {
     const expenseId = uuidv4();
     const finalCategory = category || 'General';
 
-    // Insert expense
-    await query(
-      `INSERT INTO expenses (id, group_id, title, amount, category, paid_by_id, split_type, notes, expense_date)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-      [
-        expenseId,
-        groupId,
-        title.trim(),
-        Number(amount),
-        finalCategory,
-        effectivePaidById,
-        effectiveSplitType,
-        notes ? notes.trim() : '',
-        effectiveExpenseDate,
-      ]
-    );
-
-    // Insert splits
-    for (const split of resolvedSplits) {
-      await query(
-        `INSERT INTO expense_splits (id, expense_id, user_id, amount_owed, percentage)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [uuidv4(), expenseId, split.user_id, split.amount_owed, split.percentage]
+    // Insert expense and all splits atomically
+    await withTransaction(async (txQuery) => {
+      await txQuery(
+        `INSERT INTO expenses (id, group_id, title, amount, category, paid_by_id, split_type, notes, expense_date)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [
+          expenseId,
+          groupId,
+          title.trim(),
+          Number(amount),
+          finalCategory,
+          effectivePaidById,
+          effectiveSplitType,
+          notes ? notes.trim() : '',
+          effectiveExpenseDate,
+        ]
       );
-    }
+
+      for (const split of resolvedSplits) {
+        await txQuery(
+          `INSERT INTO expense_splits (id, expense_id, user_id, amount_owed, percentage)
+           VALUES ($1, $2, $3, $4, $5)`,
+          [uuidv4(), expenseId, split.user_id, split.amount_owed, split.percentage]
+        );
+      }
+    });
 
     // Real-time broadcast
     emitToGroup(groupId, 'EXPENSE_CREATED', {
@@ -236,33 +237,34 @@ exports.updateExpense = async (req, res) => {
 
     const resolvedSplits = resolveSplits(amount, effectiveSplitType, effectiveParticipants);
 
-    // Update expense record
-    await query(
-      `UPDATE expenses 
-       SET title = $1, amount = $2, category = $3, paid_by_id = $4, split_type = $5, notes = $6, expense_date = $7
-       WHERE id = $8`,
-      [
-        title.trim(),
-        Number(amount),
-        category || 'General',
-        effectivePaidById,
-        effectiveSplitType,
-        notes ? notes.trim() : '',
-        effectiveExpenseDate,
-        expenseId,
-      ]
-    );
-
-    // Replace splits
-    await query('DELETE FROM expense_splits WHERE expense_id = $1', [expenseId]);
-
-    for (const split of resolvedSplits) {
-      await query(
-        `INSERT INTO expense_splits (id, expense_id, user_id, amount_owed, percentage)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [uuidv4(), expenseId, split.user_id, split.amount_owed, split.percentage]
+    // Update expense record and replace splits atomically
+    await withTransaction(async (txQuery) => {
+      await txQuery(
+        `UPDATE expenses 
+         SET title = $1, amount = $2, category = $3, paid_by_id = $4, split_type = $5, notes = $6, expense_date = $7
+         WHERE id = $8`,
+        [
+          title.trim(),
+          Number(amount),
+          category || 'General',
+          effectivePaidById,
+          effectiveSplitType,
+          notes ? notes.trim() : '',
+          effectiveExpenseDate,
+          expenseId,
+        ]
       );
-    }
+
+      await txQuery('DELETE FROM expense_splits WHERE expense_id = $1', [expenseId]);
+
+      for (const split of resolvedSplits) {
+        await txQuery(
+          `INSERT INTO expense_splits (id, expense_id, user_id, amount_owed, percentage)
+           VALUES ($1, $2, $3, $4, $5)`,
+          [uuidv4(), expenseId, split.user_id, split.amount_owed, split.percentage]
+        );
+      }
+    });
 
     // Real-time broadcast
     emitToGroup(groupId, 'EXPENSE_UPDATED', { groupId, expenseId, title: title.trim() });
@@ -301,9 +303,11 @@ exports.deleteExpense = async (req, res) => {
       return res.status(403).json({ error: 'Access denied.' });
     }
 
-    // Delete splits first
-    await query('DELETE FROM expense_splits WHERE expense_id = $1', [expenseId]);
-    await query('DELETE FROM expenses WHERE id = $1', [expenseId]);
+    // Delete splits and expense atomically
+    await withTransaction(async (txQuery) => {
+      await txQuery('DELETE FROM expense_splits WHERE expense_id = $1', [expenseId]);
+      await txQuery('DELETE FROM expenses WHERE id = $1', [expenseId]);
+    });
 
     // Real-time broadcast
     emitToGroup(groupId, 'EXPENSE_DELETED', { groupId, expenseId, title: deletedTitle });

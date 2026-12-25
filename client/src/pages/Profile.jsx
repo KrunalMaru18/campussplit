@@ -101,9 +101,9 @@ export default function Profile() {
   };
 
   return (
-    <div className="p-4 sm:p-8 space-y-6 max-w-2xl mx-auto pb-24 lg:pb-8 transition-colors duration-200">
+    <div className="px-3.5 pt-4 sm:px-6 sm:pt-6 lg:p-8 app-pb-mobile-nav space-y-5 sm:space-y-6 max-w-2xl mx-auto transition-colors duration-200 min-w-0">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-[clamp(1.3rem,4vw,1.5rem)] font-extrabold text-slate-900 dark:text-white tracking-tight">
           My Profile
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-neutral-400 font-medium">
@@ -112,7 +112,7 @@ export default function Profile() {
       </div>
 
       {/* Main Settings Card */}
-      <div className="campus-card p-6 sm:p-8 space-y-6">
+      <div className="campus-card p-4 sm:p-8 space-y-6">
         {/* Profile Avatar & Header */}
         <div className="flex flex-col sm:flex-row items-center gap-5">
           <div className="relative group">
@@ -164,18 +164,18 @@ export default function Profile() {
             Profile Photo Options
           </label>
 
-          <div className="flex gap-2">
+          <div className="flex flex-col xs:flex-row gap-2">
             <input
               type="url"
               placeholder="Or paste an image URL (https://...)"
               value={customUrl}
               onChange={(e) => setCustomUrl(e.target.value)}
-              className="flex-1 px-3.5 py-2 bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="flex-1 min-w-0 px-3.5 py-2.5 sm:py-2 bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
             />
             <button
               type="button"
               onClick={handleApplyCustomUrl}
-              className="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-neutral-800 text-white font-bold text-xs hover:bg-slate-800 transition-colors shrink-0"
+              className="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-900 dark:bg-neutral-800 text-white font-bold text-xs hover:bg-slate-800 transition-colors shrink-0"
             >
               Apply Link
             </button>
@@ -212,7 +212,7 @@ export default function Profile() {
           <label className="block text-xs font-bold text-slate-700 dark:text-neutral-300 uppercase tracking-wider mb-2.5">
             Appearance & Theme
           </label>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
             {/* Light Mode Option */}
             <button
               type="button"
@@ -338,30 +338,30 @@ export default function Profile() {
               user?.email?.toLowerCase()
             ) ||
             user?.email?.toLowerCase().startsWith('krunal')) && (
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-purple-600/10 to-transparent border border-amber-500/30 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-purple-600/10 to-transparent border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+              <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
                   <Shield className="w-5 h-5 fill-amber-400/20" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white">Admin Site</h4>
                   <p className="text-xs text-slate-500 dark:text-neutral-400">Super Admin Command Center & Student Database</p>
                 </div>
               </div>
               <NavLink
                 to="/admin"
-                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-extrabold text-xs shadow-md transition-all shrink-0"
+                className="w-full sm:w-auto text-center px-4 py-2.5 sm:py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-extrabold text-xs shadow-md transition-all shrink-0"
               >
                 Admin Site →
               </NavLink>
             </div>
           )}
 
-          <div className="pt-4 flex items-center justify-between border-t border-slate-100 dark:border-neutral-800">
+          <div className="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 border-t border-slate-100 dark:border-neutral-800">
             <button
               type="button"
               onClick={logout}
-              className="px-4 py-2.5 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold text-xs flex items-center gap-1.5 transition-colors"
+              className="px-4 py-2.5 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors min-h-[42px]"
             >
               <LogOut className="w-4 h-4" />
               <span>Log Out</span>
@@ -370,7 +370,7 @@ export default function Profile() {
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-xl gradient-brand text-white font-semibold text-xs shadow-md shadow-purple-600/30 hover:brightness-110 active:scale-95 disabled:opacity-50 transition-all flex items-center gap-1.5"
+              className="px-6 py-2.5 rounded-xl gradient-brand text-white font-semibold text-xs shadow-md shadow-purple-600/30 hover:brightness-110 active:scale-95 disabled:opacity-50 transition-all flex items-center justify-center gap-1.5 min-h-[42px]"
             >
               <Save className="w-4 h-4" />
               <span>{loading ? 'Saving...' : 'Save Profile Changes'}</span>

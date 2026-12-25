@@ -59,7 +59,7 @@ export default function SplashScreen({ isReady = true, minDuration = 1000, onFin
   return (
     <div
       aria-label="CampusSplit Loading Screen"
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-between p-6 sm:p-10 select-none bg-[#F7F7FC] dark:bg-[#17172B] text-[#17172B] dark:text-white transition-all duration-500 ease-out ${
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-between app-splash-safe select-none bg-[#F7F7FC] dark:bg-[#17172B] text-[#17172B] dark:text-white transition-all duration-500 ease-out ${
         isFading ? 'opacity-0 scale-105 pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >

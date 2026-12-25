@@ -74,27 +74,29 @@ export default function InviteMemberModal({ isOpen, onClose, onSuccess, group })
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto animate-fade-in">
-      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden my-8">
-        <div className="gradient-brand p-5 text-white flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-bold flex items-center gap-2">
-              <UserPlus className="w-5 h-5" />
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+      <div className="relative w-full max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-[#21213E] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.2)] overflow-hidden">
+        <div className="gradient-brand px-4 py-4 sm:p-5 text-white flex items-center justify-between shrink-0">
+          <div className="min-w-0 pr-2">
+            <h2 className="text-base sm:text-lg font-bold flex items-center gap-2">
+              <UserPlus className="w-5 h-5 shrink-0" />
               <span>Invite Friends to Group</span>
             </h2>
-            <p className="text-xs text-purple-200 mt-0.5">
+            <p className="text-[11px] sm:text-xs text-purple-100 mt-0.5 truncate">
               Add members to &quot;{group.name}&quot;
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 hover:bg-white/10 rounded-full transition-colors"
+            aria-label="Close modal"
+            className="w-9 h-9 flex items-center justify-center hover:bg-white/20 rounded-full transition-colors shrink-0"
           >
             <X className="w-5 h-5 text-white" />
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-4 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-5 overflow-y-auto flex-1 overscroll-contain">
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
@@ -181,7 +183,7 @@ export default function InviteMemberModal({ isOpen, onClose, onSuccess, group })
 
           <div className="relative flex items-center justify-center">
             <hr className="w-full border-slate-200" />
-            <span className="absolute bg-white px-3 text-[11px] font-semibold text-slate-400 uppercase">
+            <span className="absolute bg-white dark:bg-[#21213E] px-3 text-[11px] font-semibold text-slate-400 uppercase">
               Or add directly by email
             </span>
           </div>

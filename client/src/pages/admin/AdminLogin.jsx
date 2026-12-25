@@ -61,7 +61,7 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 bg-black text-white relative overflow-hidden">
+    <div className="min-h-screen min-h-dvh flex flex-col justify-center app-auth-safe sm:px-6 lg:px-8 bg-black text-white relative overflow-x-clip">
       {/* Background glow effects */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
 

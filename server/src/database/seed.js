@@ -1,25 +1,40 @@
 const bcrypt = require('bcryptjs');
 const { v4: uuidv4 } = require('uuid');
-const { initDbClient, createTables, query } = require('../config/db');
+const { initDbClient, createTables, query, getDbType, isDbInitialized } = require('../config/db');
 
-async function seed() {
-  console.log('🌱 Starting database seeding for CampusSplit...');
-  await initDbClient();
-  await createTables();
+async function seed({ reset = false } = {}) {
+  console.log('[SEED] Starting non-destructive database seed for CampusSplit...');
 
-  // Clear existing data for clean seed
-  await query('DELETE FROM settlements');
-  await query('DELETE FROM expense_splits');
-  await query('DELETE FROM expenses');
-  await query('DELETE FROM group_members');
-  await query('DELETE FROM groups');
-  await query('DELETE FROM users');
+  if (!isDbInitialized()) {
+    await initDbClient();
+    await createTables();
+  }
+
+  // Only allow destructive reset when explicitly requested outside production
+  if (reset) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('Refusing to reset database tables in production!');
+    }
+    console.log('[SEED] --reset flag provided in non-production environment. Clearing tables...');
+    await query('DELETE FROM settlements');
+    await query('DELETE FROM expense_splits');
+    await query('DELETE FROM expenses');
+    await query('DELETE FROM group_members');
+    await query('DELETE FROM groups');
+    await query('DELETE FROM users');
+  }
 
   const salt = await bcrypt.genSalt(10);
   const commonPasswordHash = await bcrypt.hash('password123', salt);
   const krunalPasswordHash = await bcrypt.hash('krunal0506', salt);
+  const isPg = getDbType() === 'postgres';
 
-  // 1. Create Users
+  const insertIgnore = (table, cols, placeholders, conflictClause) =>
+    isPg
+      ? `INSERT INTO ${table} (${cols}) VALUES (${placeholders}) ON CONFLICT ${conflictClause} DO NOTHING`
+      : `INSERT OR IGNORE INTO ${table} (${cols}) VALUES (${placeholders})`;
+
+  // 1. Create Users (idempotent - never overwrites existing accounts)
   const users = [
     {
       id: 'u-krunal-101',
@@ -78,14 +93,18 @@ async function seed() {
     const adminId = isAdmin ? 'ADMIN-KRUNAL-007' : null;
     const rawPass = u.raw_password || 'password123';
     await query(
-      `INSERT INTO users (id, name, email, password_hash, raw_password, avatar_url, upi_id, is_admin, admin_id)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      insertIgnore(
+        'users',
+        'id, name, email, password_hash, raw_password, avatar_url, upi_id, is_admin, admin_id',
+        '$1, $2, $3, $4, $5, $6, $7, $8, $9',
+        '(id)'
+      ),
       [u.id, u.name, u.email, u.password_hash, rawPass, u.avatar_url, u.upi_id, isAdmin, adminId]
     );
   }
-  console.log(` Inserted ${users.length} student users.`);
+  console.log(`[SEED] Ensured ${users.length} sample users exist.`);
 
-  // 2. Create Groups
+  // 2. Create Groups (idempotent - never overwrites existing groups)
   const groups = [
     {
       id: 'g-hostel-302',
@@ -127,27 +146,34 @@ async function seed() {
 
   for (const g of groups) {
     await query(
-      `INSERT INTO groups (id, name, description, category, invite_code, created_by)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
+      insertIgnore(
+        'groups',
+        'id, name, description, category, invite_code, created_by',
+        '$1, $2, $3, $4, $5, $6',
+        '(id)'
+      ),
       [g.id, g.name, g.description, g.category, g.invite_code, g.created_by]
     );
 
     for (const memId of g.members) {
       await query(
-        `INSERT INTO group_members (id, group_id, user_id, role)
-         VALUES ($1, $2, $3, $4)`,
+        insertIgnore(
+          'group_members',
+          'id, group_id, user_id, role',
+          '$1, $2, $3, $4',
+          '(group_id, user_id)'
+        ),
         [uuidv4(), g.id, memId, memId === g.created_by ? 'admin' : 'member']
       );
     }
   }
-  console.log(` Inserted ${groups.length} groups with student memberships.`);
-
-  console.log(' Clean database ready with 0 mock expenses.');
-  console.log(' Database seed finished successfully!');
+  console.log(`[SEED] Ensured ${groups.length} sample groups with memberships exist.`);
+  console.log('[SEED] Database seed finished safely.');
 }
 
 if (require.main === module) {
-  seed()
+  const shouldReset = process.argv.includes('--reset');
+  seed({ reset: shouldReset })
     .then(() => process.exit(0))
     .catch((err) => {
       console.error('Seed failed:', err);

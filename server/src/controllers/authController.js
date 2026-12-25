@@ -23,8 +23,8 @@ exports.register = async (req, res) => {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Check if user already exists
-    const existing = await query('SELECT id FROM users WHERE email = $1', [normalizedEmail]);
+    // Check if user already exists (case-insensitive)
+    const existing = await query('SELECT id FROM users WHERE LOWER(email) = $1', [normalizedEmail]);
     if (existing.rows.length > 0) {
       return res.status(409).json({ error: 'An account with this email already exists.' });
     }
@@ -41,9 +41,13 @@ exports.register = async (req, res) => {
       [id, name.trim(), normalizedEmail, passwordHash, password, chosenAvatar, finalUpi]
     );
 
-    const token = jwt.sign({ id, email: normalizedEmail, name: name.trim() }, JWT_SECRET, {
-      expiresIn: '30d',
-    });
+    const token = jwt.sign(
+      { id, email: normalizedEmail, name: name.trim(), is_admin: false, role: 'student', admin_id: null },
+      JWT_SECRET,
+      { expiresIn: '30d' }
+    );
+
+    console.log(`[AUTH] REGISTER success: userId=${id}`);
 
     res.status(201).json({
       message: 'Account created successfully!',
@@ -54,6 +58,9 @@ exports.register = async (req, res) => {
         email: normalizedEmail,
         avatar_url: chosenAvatar,
         upi_id: finalUpi,
+        is_admin: false,
+        role: 'student',
+        admin_id: null,
       },
     });
   } catch (err) {
@@ -72,7 +79,7 @@ exports.login = async (req, res) => {
 
     const normalizedEmail = email.trim().toLowerCase();
     let result = await query(
-      'SELECT id, name, email, password_hash, avatar_url, upi_id, is_admin FROM users WHERE LOWER(email) = $1',
+      'SELECT id, name, email, password_hash, avatar_url, upi_id, is_admin, admin_id FROM users WHERE LOWER(email) = $1',
       [normalizedEmail]
     );
 
@@ -84,12 +91,13 @@ exports.login = async (req, res) => {
        normalizedEmail === 'krunalmaru@gmail.com')
     ) {
       result = await query(
-        'SELECT id, name, email, password_hash, avatar_url, upi_id, is_admin FROM users WHERE email = $1',
+        'SELECT id, name, email, password_hash, avatar_url, upi_id, is_admin, admin_id FROM users WHERE LOWER(email) = $1',
         ['krunal@campus.edu']
       );
     }
 
     if (result.rows.length === 0) {
+      console.warn('[AUTH] LOGIN failed: unknown email');
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
@@ -113,6 +121,7 @@ exports.login = async (req, res) => {
     }
 
     if (!isMatch) {
+      console.warn(`[AUTH] LOGIN failed: wrong password for userId=${user.id}`);
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 

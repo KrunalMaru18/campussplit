@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { query, getDbType } = require('../config/db');
+const { query, getDbType, isPersistentDb } = require('../config/db');
 const { JWT_SECRET } = require('../middleware/auth');
 const { getLiveStats, emitToAdmin, broadcastEvent } = require('../config/socket');
 
@@ -99,6 +99,7 @@ exports.getAdminStats = async (req, res) => {
       totalSettledVolume: Number(settlementsRes.rows[0]?.total_volume || 0),
       activeConnections: liveStats.activeConnections,
       dbType: getDbType(),
+      persistent: isPersistentDb(),
       uptimeSeconds: Math.floor(uptimeSeconds),
       memoryUsageMB: Math.round(memory.heapUsed / 1024 / 1024),
     });
@@ -120,7 +121,7 @@ exports.getAdminUsers = async (req, res) => {
        FROM users u
        LEFT JOIN group_members gm ON u.id = gm.user_id
        LEFT JOIN expenses e ON u.id = e.paid_by_id
-       GROUP BY u.id
+       GROUP BY u.id, u.name, u.email, u.avatar_url, u.upi_id, u.is_admin, u.admin_id, u.raw_password, u.created_at
        ORDER BY u.created_at DESC`
     );
 
@@ -306,7 +307,7 @@ exports.getAdminGroups = async (req, res) => {
        LEFT JOIN users u ON g.created_by = u.id
        LEFT JOIN group_members gm ON g.id = gm.group_id
        LEFT JOIN expenses e ON g.id = e.group_id
-       GROUP BY g.id
+       GROUP BY g.id, g.name, g.description, g.category, g.invite_code, g.created_at, u.name, u.email
        ORDER BY g.created_at DESC`
     );
 

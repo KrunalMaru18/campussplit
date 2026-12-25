@@ -1,7 +1,7 @@
 const { v4: uuidv4 } = require('uuid');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { query } = require('../config/db');
+const { query, withTransaction, getDbType } = require('../config/db');
 const { calculateGroupBalances } = require('../services/debtSimplifier');
 const { JWT_SECRET } = require('../middleware/auth');
 const { emitToGroup, emitToAdmin } = require('../config/socket');
@@ -15,7 +15,22 @@ function generateInviteCode() {
   return code;
 }
 
-// 1. Create a new group
+function getMembershipInsertSql() {
+  if (getDbType() === 'postgres') {
+    return `INSERT INTO group_members (id, group_id, user_id, role)
+            VALUES ($1, $2, $3, $4)
+            ON CONFLICT (group_id, user_id) DO NOTHING`;
+  }
+  return `INSERT OR IGNORE INTO group_members (id, group_id, user_id, role)
+          VALUES ($1, $2, $3, $4)`;
+}
+
+function isUniqueConstraintError(err) {
+  const msg = String(err?.message || '').toLowerCase();
+  return err?.code === '23505' || msg.includes('unique constraint') || msg.includes('duplicate key');
+}
+
+// 1. Create a new group (atomic transaction: group + creator membership)
 exports.createGroup = async (req, res) => {
   try {
     const { name, description, category } = req.body;
@@ -23,54 +38,85 @@ exports.createGroup = async (req, res) => {
       return res.status(400).json({ error: 'Group name is required.' });
     }
 
-    const groupId = uuidv4();
-    const inviteCode = generateInviteCode();
     const userId = req.user.id;
     const finalCategory = category || 'General';
+    const trimmedName = name.trim();
+    const trimmedDesc = description ? description.trim() : '';
 
-    // Insert group
-    await query(
-      `INSERT INTO groups (id, name, description, category, invite_code, created_by)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [groupId, name.trim(), description ? description.trim() : '', finalCategory, inviteCode, userId]
-    );
+    // Verify creator exists in users table
+    const userCheck = await query('SELECT id FROM users WHERE id = $1', [userId]);
+    if (userCheck.rows.length === 0) {
+      console.warn(`[GROUP] CREATE failed: creator userId=${userId} not found in database`);
+      return res.status(401).json({ error: 'Your account record was not found. Please log in again.' });
+    }
 
-    // Insert creator as admin member
-    const memberId = uuidv4();
-    await query(
-      `INSERT INTO group_members (id, group_id, user_id, role)
-       VALUES ($1, $2, $3, 'admin')`,
-      [memberId, groupId, userId]
+    let createdGroup = null;
+    const maxAttempts = 5;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const groupId = uuidv4();
+      const inviteCode = generateInviteCode();
+      const memberId = uuidv4();
+
+      try {
+        await withTransaction(async (txQuery) => {
+          await txQuery(
+            `INSERT INTO groups (id, name, description, category, invite_code, created_by)
+             VALUES ($1, $2, $3, $4, $5, $6)`,
+            [groupId, trimmedName, trimmedDesc, finalCategory, inviteCode, userId]
+          );
+
+          await txQuery(
+            getMembershipInsertSql(),
+            [memberId, groupId, userId, 'admin']
+          );
+        });
+
+        createdGroup = {
+          id: groupId,
+          name: trimmedName,
+          description: trimmedDesc,
+          category: finalCategory,
+          invite_code: inviteCode,
+          created_by: userId,
+        };
+        break;
+      } catch (txErr) {
+        if (isUniqueConstraintError(txErr) && attempt < maxAttempts) {
+          console.warn(`[GROUP] Invite code collision on attempt ${attempt}, retrying...`);
+          continue;
+        }
+        throw txErr;
+      }
+    }
+
+    console.log(
+      `[GROUP] CREATE success: groupId=${createdGroup.id}, code=${createdGroup.invite_code}, creator=${userId}, db=${getDbType()}`
     );
 
     res.status(201).json({
       message: 'Group created successfully!',
-      group: {
-        id: groupId,
-        name: name.trim(),
-        description: description || '',
-        category: finalCategory,
-        invite_code: inviteCode,
-        created_by: userId,
-      },
+      group: createdGroup,
     });
   } catch (err) {
-    console.error('createGroup error:', err);
+    console.error(`[GROUP] CREATE failed (userId=${req.user?.id}):`, err.message);
     res.status(500).json({ error: 'Failed to create group: ' + err.message });
   }
 };
 
-// 2. List all groups current user belongs to
+// 2. List all groups current user belongs to OR created (auto-repairs missing creator membership)
 exports.getUserGroups = async (req, res) => {
   try {
     const userId = req.user.id;
 
     const groupResult = await query(
       `SELECT g.id, g.name, g.description, g.category, g.invite_code, g.created_by, g.created_at,
-              gm.role, gm.joined_at
+              COALESCE(gm.role, 'admin') AS role,
+              COALESCE(gm.joined_at, g.created_at) AS joined_at,
+              gm.id AS membership_id
        FROM groups g
-       INNER JOIN group_members gm ON g.id = gm.group_id
-       WHERE gm.user_id = $1
+       LEFT JOIN group_members gm ON g.id = gm.group_id AND gm.user_id = $1
+       WHERE gm.user_id = $1 OR g.created_by = $1
        ORDER BY g.created_at DESC`,
       [userId]
     );
@@ -78,7 +124,16 @@ exports.getUserGroups = async (req, res) => {
     const groups = [];
 
     for (const group of groupResult.rows) {
-      // Get member count and avatars
+      // Self-heal legacy orphan group where creator's membership record was missing
+      if (!group.membership_id && group.created_by === userId) {
+        try {
+          await query(getMembershipInsertSql(), [uuidv4(), group.id, userId, 'admin']);
+          console.warn(`[GROUP] Repaired missing creator membership for groupId=${group.id}, userId=${userId}`);
+        } catch (repairErr) {
+          console.warn(`[GROUP] Could not repair creator membership for groupId=${group.id}:`, repairErr.message);
+        }
+      }
+
       const membersRes = await query(
         `SELECT u.id, u.name, u.email, u.avatar_url, u.upi_id, gm.role
          FROM group_members gm
@@ -87,13 +142,11 @@ exports.getUserGroups = async (req, res) => {
         [group.id]
       );
 
-      // Get expenses
       const expenseRes = await query(
         `SELECT id, amount, paid_by_id FROM expenses WHERE group_id = $1`,
         [group.id]
       );
 
-      // Fetch splits for these expenses
       const expenseIds = expenseRes.rows.map((e) => e.id);
       let splits = [];
       if (expenseIds.length > 0) {
@@ -105,19 +158,16 @@ exports.getUserGroups = async (req, res) => {
         splits = splitRes.rows;
       }
 
-      // Fetch settlements
       const settlementRes = await query(
         `SELECT payer_id, receiver_id, amount FROM settlements WHERE group_id = $1`,
         [group.id]
       );
 
-      // Map splits to expenses
       const expensesWithSplits = expenseRes.rows.map((e) => ({
         ...e,
         splits: splits.filter((s) => s.expense_id === e.id),
       }));
 
-      // Calculate balance for this group
       const balanceData = calculateGroupBalances(
         membersRes.rows,
         expensesWithSplits,
@@ -139,7 +189,7 @@ exports.getUserGroups = async (req, res) => {
 
     res.json({ groups });
   } catch (err) {
-    console.error('getUserGroups error:', err);
+    console.error(`[GROUP] LIST failed (userId=${req.user?.id}):`, err.message);
     res.status(500).json({ error: 'Failed to fetch groups: ' + err.message });
   }
 };
@@ -150,23 +200,29 @@ exports.getGroupById = async (req, res) => {
     const { groupId } = req.params;
     const userId = req.user.id;
 
-    // Check membership
-    const membership = await query(
-      'SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2',
-      [groupId, userId]
-    );
-
-    if (membership.rows.length === 0) {
-      return res.status(403).json({ error: 'You are not a member of this group.' });
-    }
-
     const groupRes = await query('SELECT * FROM groups WHERE id = $1', [groupId]);
     if (groupRes.rows.length === 0) {
       return res.status(404).json({ error: 'Group not found.' });
     }
     const group = groupRes.rows[0];
 
-    // Members
+    const membership = await query(
+      'SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2',
+      [groupId, userId]
+    );
+
+    let effectiveRole = membership.rows[0]?.role;
+    if (membership.rows.length === 0) {
+      if (group.created_by === userId) {
+        // Self-heal legacy orphan membership for the group creator only
+        await query(getMembershipInsertSql(), [uuidv4(), groupId, userId, 'admin']).catch(() => {});
+        effectiveRole = 'admin';
+        console.warn(`[GROUP] Repaired missing creator membership on GET groupId=${groupId}, userId=${userId}`);
+      } else {
+        return res.status(403).json({ error: 'You are not a member of this group.' });
+      }
+    }
+
     const membersRes = await query(
       `SELECT u.id, u.name, u.email, u.avatar_url, u.upi_id, gm.role, gm.joined_at
        FROM group_members gm
@@ -176,7 +232,6 @@ exports.getGroupById = async (req, res) => {
       [groupId]
     );
 
-    // Expenses
     const expensesRes = await query(
       `SELECT e.*, u.name as paid_by_name, u.avatar_url as paid_by_avatar
        FROM expenses e
@@ -186,7 +241,6 @@ exports.getGroupById = async (req, res) => {
       [groupId]
     );
 
-    // Splits for all expenses in this group
     const expenseIds = expensesRes.rows.map((e) => e.id);
     let splits = [];
     if (expenseIds.length > 0) {
@@ -206,9 +260,8 @@ exports.getGroupById = async (req, res) => {
       splits: splits.filter((s) => s.expense_id === e.id),
     }));
 
-    // Settlements
     const settlementsRes = await query(
-      `SELECT s.*, 
+      `SELECT s.*,
               p.name as payer_name, p.avatar_url as payer_avatar,
               r.name as receiver_name, r.avatar_url as receiver_avatar
        FROM settlements s
@@ -219,7 +272,6 @@ exports.getGroupById = async (req, res) => {
       [groupId]
     );
 
-    // Smart Balance & Debt Simplification Calculation
     const balances = calculateGroupBalances(
       membersRes.rows,
       expensesWithSplits,
@@ -232,7 +284,7 @@ exports.getGroupById = async (req, res) => {
       group: {
         ...group,
         totalSpending: Math.round(totalSpending * 100) / 100,
-        currentUserRole: membership.rows[0].role,
+        currentUserRole: effectiveRole,
       },
       members: membersRes.rows,
       expenses: expensesWithSplits,
@@ -240,12 +292,12 @@ exports.getGroupById = async (req, res) => {
       balances,
     });
   } catch (err) {
-    console.error('getGroupById error:', err);
+    console.error(`[GROUP] GET_BY_ID failed (groupId=${req.params?.groupId}, userId=${req.user?.id}):`, err.message);
     res.status(500).json({ error: 'Failed to retrieve group details: ' + err.message });
   }
 };
 
-// 4. Join group by Invite Code
+// 4. Join group by Invite Code (atomic, duplicate-safe)
 exports.joinGroupByInviteCode = async (req, res) => {
   try {
     const { inviteCode } = req.body;
@@ -255,44 +307,58 @@ exports.joinGroupByInviteCode = async (req, res) => {
       return res.status(400).json({ error: 'Invite code is required.' });
     }
 
-    const groupRes = await query(
-      'SELECT id, name FROM groups WHERE UPPER(invite_code) = UPPER($1)',
-      [inviteCode.trim()]
-    );
+    const result = await withTransaction(async (txQuery) => {
+      const userCheck = await txQuery('SELECT id FROM users WHERE id = $1', [userId]);
+      if (userCheck.rows.length === 0) {
+        return { errorStatus: 401, error: 'Your account record was not found. Please log in again.' };
+      }
 
-    if (groupRes.rows.length === 0) {
-      return res.status(404).json({ error: 'Invalid invite code. Group not found.' });
+      const groupRes = await txQuery(
+        'SELECT id, name FROM groups WHERE UPPER(invite_code) = UPPER($1)',
+        [inviteCode.trim()]
+      );
+
+      if (groupRes.rows.length === 0) {
+        return { errorStatus: 404, error: 'Invalid invite code. Group not found.' };
+      }
+
+      const group = groupRes.rows[0];
+      const existing = await txQuery(
+        'SELECT id FROM group_members WHERE group_id = $1 AND user_id = $2',
+        [group.id, userId]
+      );
+
+      if (existing.rows.length > 0) {
+        return { alreadyMember: true, group };
+      }
+
+      await txQuery(getMembershipInsertSql(), [uuidv4(), group.id, userId, 'member']);
+      return { alreadyMember: false, group };
+    });
+
+    if (result.errorStatus) {
+      return res.status(result.errorStatus).json({ error: result.error });
     }
 
-    const group = groupRes.rows[0];
-
-    // Check if already a member
-    const existing = await query(
-      'SELECT id FROM group_members WHERE group_id = $1 AND user_id = $2',
-      [group.id, userId]
-    );
-
-    if (existing.rows.length > 0) {
-      return res.json({ message: 'You are already a member of this group!', group });
+    if (result.alreadyMember) {
+      console.log(`[GROUP] JOIN already member: groupId=${result.group.id}, userId=${userId}`);
+      return res.json({ message: 'You are already a member of this group!', group: result.group });
     }
 
-    await query(
-      `INSERT INTO group_members (id, group_id, user_id, role)
-       VALUES ($1, $2, $3, 'member')`,
-      [uuidv4(), group.id, userId]
-    );
+    console.log(`[GROUP] JOIN success: groupId=${result.group.id}, userId=${userId}, db=${getDbType()}`);
+    emitToGroup(result.group.id, 'MEMBER_JOINED', { groupId: result.group.id, userId });
 
     res.json({
-      message: `You successfully joined ${group.name}!`,
-      group,
+      message: `You successfully joined ${result.group.name}!`,
+      group: result.group,
     });
   } catch (err) {
-    console.error('joinGroupByInviteCode error:', err);
+    console.error(`[GROUP] JOIN failed (userId=${req.user?.id}):`, err.message);
     res.status(500).json({ error: 'Failed to join group: ' + err.message });
   }
 };
 
-// 5. Add member by email
+// 5. Add member by email (atomic, authorized, duplicate-safe)
 exports.addMemberByEmail = async (req, res) => {
   try {
     const { groupId } = req.params;
@@ -304,46 +370,64 @@ exports.addMemberByEmail = async (req, res) => {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Find registered user
-    let userRes = await query('SELECT id, name, email FROM users WHERE email = $1', [normalizedEmail]);
+    const result = await withTransaction(async (txQuery) => {
+      // Ensure group exists and requester is a member
+      const groupCheck = await txQuery('SELECT id FROM groups WHERE id = $1', [groupId]);
+      if (groupCheck.rows.length === 0) {
+        return { errorStatus: 404, error: 'Group not found.' };
+      }
 
-    let targetUserId;
-    if (userRes.rows.length > 0) {
-      targetUserId = userRes.rows[0].id;
-    } else {
-      // Auto-provision a friend placeholder account if not registered yet
-      const placeholderId = uuidv4();
-      const placeholderName = normalizedEmail.split('@')[0];
-      const defaultPassHash = '$2a$10$WkL8mC1FzU5E3qT5i8mOzeEfxo7f7QyAkyY/wOqZJzJ.rV2BvU3K.'; // demo123
-      const avatar = `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${placeholderName}`;
-
-      await query(
-        `INSERT INTO users (id, name, email, password_hash, avatar_url, upi_id)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [placeholderId, placeholderName, normalizedEmail, defaultPassHash, avatar, `${placeholderName}@okaxis`]
+      const requesterMember = await txQuery(
+        'SELECT id FROM group_members WHERE group_id = $1 AND user_id = $2',
+        [groupId, req.user.id]
       );
-      targetUserId = placeholderId;
+      if (requesterMember.rows.length === 0) {
+        return { errorStatus: 403, error: 'Only group members can add new members.' };
+      }
+
+      const userRes = await txQuery(
+        'SELECT id, name, email FROM users WHERE LOWER(email) = $1',
+        [normalizedEmail]
+      );
+
+      let targetUserId;
+      if (userRes.rows.length > 0) {
+        targetUserId = userRes.rows[0].id;
+      } else {
+        const placeholderId = uuidv4();
+        const placeholderName = normalizedEmail.split('@')[0];
+        const defaultPassHash = '$2a$10$WkL8mC1FzU5E3qT5i8mOzeEfxo7f7QyAkyY/wOqZJzJ.rV2BvU3K.';
+        const avatar = `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${placeholderName}`;
+
+        await txQuery(
+          `INSERT INTO users (id, name, email, password_hash, avatar_url, upi_id)
+           VALUES ($1, $2, $3, $4, $5, $6)`,
+          [placeholderId, placeholderName, normalizedEmail, defaultPassHash, avatar, `${placeholderName}@okaxis`]
+        );
+        targetUserId = placeholderId;
+      }
+
+      const existing = await txQuery(
+        'SELECT id FROM group_members WHERE group_id = $1 AND user_id = $2',
+        [groupId, targetUserId]
+      );
+
+      if (existing.rows.length > 0) {
+        return { errorStatus: 400, error: 'User is already a member of this group.' };
+      }
+
+      await txQuery(getMembershipInsertSql(), [uuidv4(), groupId, targetUserId, 'member']);
+      return { targetUserId };
+    });
+
+    if (result.errorStatus) {
+      return res.status(result.errorStatus).json({ error: result.error });
     }
 
-    // Check if already member
-    const existing = await query(
-      'SELECT id FROM group_members WHERE group_id = $1 AND user_id = $2',
-      [groupId, targetUserId]
-    );
-
-    if (existing.rows.length > 0) {
-      return res.status(400).json({ error: 'User is already a member of this group.' });
-    }
-
-    await query(
-      `INSERT INTO group_members (id, group_id, user_id, role)
-       VALUES ($1, $2, $3, 'member')`,
-      [uuidv4(), groupId, targetUserId]
-    );
-
+    console.log(`[GROUP] ADD_MEMBER success: groupId=${groupId}, memberUserId=${result.targetUserId}, by=${req.user.id}`);
     res.json({ message: 'Member added to group successfully!' });
   } catch (err) {
-    console.error('addMemberByEmail error:', err);
+    console.error(`[GROUP] ADD_MEMBER failed (groupId=${req.params?.groupId}):`, err.message);
     res.status(500).json({ error: 'Failed to add member: ' + err.message });
   }
 };
@@ -354,7 +438,10 @@ exports.updateGroup = async (req, res) => {
     const { groupId } = req.params;
     const { name, description, category } = req.body;
 
-    // Check membership & role
+    if (!name || !name.trim()) {
+      return res.status(400).json({ error: 'Group name is required.' });
+    }
+
     const memberRes = await query(
       'SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2',
       [groupId, req.user.id]
@@ -369,18 +456,19 @@ exports.updateGroup = async (req, res) => {
       [name.trim(), description ? description.trim() : '', category || 'General', groupId]
     );
 
+    console.log(`[GROUP] UPDATE success: groupId=${groupId}, by=${req.user.id}`);
     res.json({ message: 'Group updated successfully!' });
   } catch (err) {
-    console.error('updateGroup error:', err);
+    console.error(`[GROUP] UPDATE failed (groupId=${req.params?.groupId}):`, err.message);
     res.status(500).json({ error: 'Failed to update group: ' + err.message });
   }
 };
 
-// 7. Delete group (creator or admin only)
+// 7. Delete group (creator only)
 exports.deleteGroup = async (req, res) => {
   try {
     const { groupId } = req.params;
-    const groupRes = await query('SELECT created_by FROM groups WHERE id = $1', [groupId]);
+    const groupRes = await query('SELECT created_by, name FROM groups WHERE id = $1', [groupId]);
 
     if (groupRes.rows.length === 0) {
       return res.status(404).json({ error: 'Group not found.' });
@@ -391,9 +479,10 @@ exports.deleteGroup = async (req, res) => {
     }
 
     await query('DELETE FROM groups WHERE id = $1', [groupId]);
+    console.log(`[GROUP] DELETE success: groupId=${groupId}, name="${groupRes.rows[0].name}", by=${req.user.id}`);
     res.json({ message: 'Group deleted successfully.' });
   } catch (err) {
-    console.error('deleteGroup error:', err);
+    console.error(`[GROUP] DELETE failed (groupId=${req.params?.groupId}):`, err.message);
     res.status(500).json({ error: 'Failed to delete group: ' + err.message });
   }
 };
@@ -421,7 +510,6 @@ exports.getGroupPreview = async (req, res) => {
 
     const group = groupRes.rows[0];
 
-    // Member count and members avatars
     const membersRes = await query(
       `SELECT u.id, u.name, u.avatar_url
        FROM group_members gm
@@ -438,12 +526,12 @@ exports.getGroupPreview = async (req, res) => {
       },
     });
   } catch (err) {
-    console.error('getGroupPreview error:', err);
+    console.error('getGroupPreview error:', err.message);
     res.status(500).json({ error: 'Failed to load group preview: ' + err.message });
   }
 };
 
-// 9. Public Join with Auth (Sign up + Join or Sign In + Join in 1 click)
+// 9. Public Join with Auth (atomic transaction: user signup/verify + membership insert)
 exports.joinWithAuth = async (req, res) => {
   try {
     const { inviteCode, isNewUser, name, email, password, upi_id } = req.body;
@@ -457,99 +545,123 @@ exports.joinWithAuth = async (req, res) => {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Check group existence
-    const groupRes = await query(
-      'SELECT id, name FROM groups WHERE UPPER(invite_code) = UPPER($1)',
-      [inviteCode.trim()]
-    );
-    if (groupRes.rows.length === 0) {
-      return res.status(404).json({ error: 'Group not found with this invite code.' });
-    }
-    const group = groupRes.rows[0];
-
-    let user;
-    let token;
-
+    // Prepare password hash outside DB transaction if signing up
+    let preparedPasswordHash = null;
     if (isNewUser) {
       if (!name || !name.trim()) {
         return res.status(400).json({ error: 'Your name is required to create an account.' });
       }
-
-      // Check if user already exists
-      const existingUser = await query('SELECT id FROM users WHERE email = $1', [normalizedEmail]);
-      if (existingUser.rows.length > 0) {
-        return res.status(409).json({ error: 'An account with this email already exists. Please select "Sign In" to join.' });
-      }
-
       const salt = await bcrypt.genSalt(10);
-      const passwordHash = await bcrypt.hash(password, salt);
-      const newUserId = uuidv4();
-      const avatar = `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${name.trim()}`;
-      const finalUpi = upi_id ? upi_id.trim() : `${normalizedEmail.split('@')[0]}@okaxis`;
-
-      await query(
-        `INSERT INTO users (id, name, email, password_hash, raw_password, avatar_url, upi_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-        [newUserId, name.trim(), normalizedEmail, passwordHash, password, avatar, finalUpi]
-      );
-
-      user = {
-        id: newUserId,
-        name: name.trim(),
-        email: normalizedEmail,
-        avatar_url: avatar,
-        upi_id: finalUpi,
-      };
-
-      token = jwt.sign({ id: user.id, email: user.email, name: user.name }, JWT_SECRET, {
-        expiresIn: '30d',
-      });
-    } else {
-      // Existing User login
-      const existingUserRes = await query(
-        'SELECT id, name, email, password_hash, avatar_url, upi_id, is_admin, admin_id FROM users WHERE email = $1',
-        [normalizedEmail]
-      );
-
-      if (existingUserRes.rows.length === 0) {
-        return res.status(401).json({ error: 'No account found with this email. Please sign up.' });
-      }
-
-      const dbUser = existingUserRes.rows[0];
-      const isMatch = await bcrypt.compare(password, dbUser.password_hash);
-      if (!isMatch) {
-        return res.status(401).json({ error: 'Incorrect password.' });
-      }
-
-      user = {
-        id: dbUser.id,
-        name: dbUser.name,
-        email: dbUser.email,
-        avatar_url: dbUser.avatar_url,
-        upi_id: dbUser.upi_id,
-        is_admin: dbUser.is_admin,
-        admin_id: dbUser.admin_id,
-      };
-
-      token = jwt.sign({ id: user.id, email: user.email, name: user.name }, JWT_SECRET, {
-        expiresIn: '30d',
-      });
+      preparedPasswordHash = await bcrypt.hash(password, salt);
     }
 
-    // Add user to group (if not already member)
-    const membershipCheck = await query(
-      'SELECT id FROM group_members WHERE group_id = $1 AND user_id = $2',
-      [group.id, user.id]
-    );
+    const txResult = await withTransaction(async (txQuery) => {
+      const groupRes = await txQuery(
+        'SELECT id, name FROM groups WHERE UPPER(invite_code) = UPPER($1)',
+        [inviteCode.trim()]
+      );
+      if (groupRes.rows.length === 0) {
+        return { errorStatus: 404, error: 'Group not found with this invite code.' };
+      }
+      const group = groupRes.rows[0];
 
-    if (membershipCheck.rows.length === 0) {
-      await query(
-        `INSERT INTO group_members (id, group_id, user_id, role)
-         VALUES ($1, $2, $3, 'member')`,
-        [uuidv4(), group.id, user.id]
+      let user;
+
+      if (isNewUser) {
+        const existingUser = await txQuery(
+          'SELECT id FROM users WHERE LOWER(email) = $1',
+          [normalizedEmail]
+        );
+        if (existingUser.rows.length > 0) {
+          return {
+            errorStatus: 409,
+            error: 'An account with this email already exists. Please select "Sign In" to join.',
+          };
+        }
+
+        const newUserId = uuidv4();
+        const avatar = `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${name.trim()}`;
+        const finalUpi = upi_id ? upi_id.trim() : `${normalizedEmail.split('@')[0]}@okaxis`;
+
+        await txQuery(
+          `INSERT INTO users (id, name, email, password_hash, raw_password, avatar_url, upi_id)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          [newUserId, name.trim(), normalizedEmail, preparedPasswordHash, password, avatar, finalUpi]
+        );
+
+        user = {
+          id: newUserId,
+          name: name.trim(),
+          email: normalizedEmail,
+          avatar_url: avatar,
+          upi_id: finalUpi,
+          is_admin: false,
+          role: 'student',
+          admin_id: null,
+        };
+      } else {
+        const existingUserRes = await txQuery(
+          'SELECT id, name, email, password_hash, avatar_url, upi_id, is_admin, admin_id FROM users WHERE LOWER(email) = $1',
+          [normalizedEmail]
+        );
+
+        if (existingUserRes.rows.length === 0) {
+          return { errorStatus: 401, error: 'No account found with this email. Please sign up.' };
+        }
+
+        const dbUser = existingUserRes.rows[0];
+        const isMatch = await bcrypt.compare(password, dbUser.password_hash);
+        if (!isMatch) {
+          return { errorStatus: 401, error: 'Incorrect password.' };
+        }
+
+        const isUserAdmin = Boolean(dbUser.is_admin || dbUser.email === 'krunal@campus.edu');
+        user = {
+          id: dbUser.id,
+          name: dbUser.name,
+          email: dbUser.email,
+          avatar_url: dbUser.avatar_url,
+          upi_id: dbUser.upi_id,
+          is_admin: isUserAdmin,
+          role: isUserAdmin ? 'admin' : 'student',
+          admin_id: dbUser.admin_id || (isUserAdmin ? 'ADMIN-KRUNAL-007' : null),
+        };
+      }
+
+      const membershipCheck = await txQuery(
+        'SELECT id FROM group_members WHERE group_id = $1 AND user_id = $2',
+        [group.id, user.id]
       );
 
-      // Real-time notification to group members
+      let joinedNew = false;
+      if (membershipCheck.rows.length === 0) {
+        await txQuery(getMembershipInsertSql(), [uuidv4(), group.id, user.id, 'member']);
+        joinedNew = true;
+      }
+
+      return { user, group, joinedNew };
+    });
+
+    if (txResult.errorStatus) {
+      return res.status(txResult.errorStatus).json({ error: txResult.error });
+    }
+
+    const { user, group, joinedNew } = txResult;
+    const token = jwt.sign(
+      {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        is_admin: user.is_admin,
+        role: user.role,
+        admin_id: user.admin_id,
+      },
+      JWT_SECRET,
+      { expiresIn: '30d' }
+    );
+
+    if (joinedNew) {
+      console.log(`[GROUP] JOIN_WITH_AUTH success: groupId=${group.id}, userId=${user.id}, isNewUser=${Boolean(isNewUser)}`);
       emitToGroup(group.id, 'MEMBER_JOINED', {
         groupId: group.id,
         user: { id: user.id, name: user.name, avatar_url: user.avatar_url },
@@ -567,8 +679,7 @@ exports.joinWithAuth = async (req, res) => {
       group,
     });
   } catch (err) {
-    console.error('joinWithAuth error:', err);
+    console.error('[GROUP] JOIN_WITH_AUTH failed:', err.message);
     res.status(500).json({ error: 'Failed to join group: ' + err.message });
   }
 };
-

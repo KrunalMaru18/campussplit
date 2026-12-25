@@ -35,6 +35,9 @@ export default function Groups() {
 
   useEffect(() => {
     loadGroups();
+    const handleRefresh = () => loadGroups();
+    window.addEventListener('groups-updated', handleRefresh);
+    return () => window.removeEventListener('groups-updated', handleRefresh);
   }, []);
 
   const filteredGroups = groups.filter((g) => {
@@ -44,11 +47,11 @@ export default function Groups() {
   });
 
   return (
-    <div className="p-4 sm:p-8 space-y-6 max-w-6xl mx-auto pb-28 lg:pb-12 transition-colors duration-200">
+    <div className="px-3.5 pt-4 sm:px-6 sm:pt-6 lg:p-8 app-pb-mobile-nav space-y-5 sm:space-y-6 max-w-6xl mx-auto transition-colors duration-200 min-w-0">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-[#17172B] dark:text-white tracking-tight">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-[clamp(1.35rem,4vw,1.5rem)] font-black text-[#17172B] dark:text-white tracking-tight">
             My Groups
           </h1>
           <p className="text-xs sm:text-sm text-[#7E7D9C] dark:text-[#A5A4BF] font-semibold">
@@ -56,20 +59,20 @@ export default function Groups() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto shrink-0">
           <button
             onClick={() => setIsJoinOpen(true)}
-            className="px-4 py-2 rounded-xl bg-white dark:bg-[#21213E] border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)] text-[#17172B] dark:text-white font-bold text-xs shadow-sm hover:bg-[#F0EFF9] dark:hover:bg-[#29294D] active:scale-95 transition-all flex items-center gap-1.5"
+            className="px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-[#21213E] border border-[#EAE9F5] dark:border-[rgba(145,127,242,0.16)] text-[#17172B] dark:text-white font-bold text-xs shadow-sm hover:bg-[#F0EFF9] dark:hover:bg-[#29294D] active:scale-95 transition-all flex items-center justify-center gap-1.5 min-h-[40px]"
           >
-            <KeyRound className="w-3.5 h-3.5 text-[#6654D9] dark:text-[#917FF2]" />
-            <span>Join with Code</span>
+            <KeyRound className="w-3.5 h-3.5 text-[#6654D9] dark:text-[#917FF2] shrink-0" />
+            <span className="truncate">Join Code</span>
           </button>
           <button
             onClick={() => setIsCreateOpen(true)}
-            className="px-4 py-2 rounded-xl gradient-brand text-white font-bold text-xs shadow-md shadow-[#6654D9]/30 hover:brightness-105 active:scale-95 transition-all flex items-center gap-1.5"
+            className="px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl gradient-brand text-white font-bold text-xs shadow-md shadow-[#6654D9]/30 hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-1.5 min-h-[40px]"
           >
-            <Plus className="w-4 h-4 stroke-[3]" />
-            <span>Create Group</span>
+            <Plus className="w-4 h-4 stroke-[3] shrink-0" />
+            <span className="truncate">Create Group</span>
           </button>
         </div>
       </div>
@@ -101,7 +104,7 @@ export default function Groups() {
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1">
+        <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar pb-0.5 -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
           {['All', 'Hostel', 'Trip', 'Food', 'Celebration', 'General'].map((cat) => (
             <button
               key={cat}
@@ -205,7 +208,7 @@ export default function Groups() {
             );
           })}
 
-          {filteredGroups.length === 0 && (
+          {!error && filteredGroups.length === 0 && (
             <div className="sm:col-span-2 lg:col-span-3 campus-card p-12 text-center space-y-4 border-dashed">
               <Users2 className="w-12 h-12 text-[#7E7D9C] dark:text-[#A5A4BF] mx-auto opacity-50" />
               <div>

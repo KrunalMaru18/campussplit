@@ -9,6 +9,9 @@ client/android/.idea/
 client/android/build/
 server/data/*.db
 server/data/*.db-journal
+server/data/*.db-wal
+server/data/*.db-shm
+server/data/backup-*.json
 .env
 *.log
 .DS_Store
