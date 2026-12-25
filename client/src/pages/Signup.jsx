@@ -48,11 +48,12 @@ export default function Signup() {
     setError('');
 
     try {
+      const normalizedEmail = email.trim().toLowerCase();
       await register({
         name: name.trim(),
-        email: email.trim(),
+        email: normalizedEmail,
         password,
-        upi_id: upiId.trim() || `${email.split('@')[0]}@okaxis`,
+        upi_id: upiId.trim() || `${normalizedEmail.split('@')[0]}@okaxis`,
         avatar_url: selectedAvatar,
       });
 
@@ -158,6 +159,9 @@ export default function Signup() {
                 <Mail className="absolute left-3.5 top-3 w-4 h-4 text-[#A9A49A]" />
                 <input
                   type="email"
+                  name="email"
+                  inputMode="email"
+                  autoComplete="email"
                   placeholder="student@campus.edu"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -178,6 +182,8 @@ export default function Signup() {
                 <Lock className="absolute left-3.5 top-3 w-4 h-4 text-[#A9A49A]" />
                 <input
                   type="password"
+                  name="password"
+                  autoComplete="new-password"
                   placeholder="At least 6 characters"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

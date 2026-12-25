@@ -610,9 +610,12 @@ exports.joinWithAuth = async (req, res) => {
         }
 
         const dbUser = existingUserRes.rows[0];
+        if (typeof dbUser.password_hash !== 'string' || !/^\$2[aby]\$\d{2}\$.{53}$/.test(dbUser.password_hash)) {
+          return { errorStatus: 503, error: 'A temporary authentication service error occurred.' };
+        }
         const isMatch = await bcrypt.compare(password, dbUser.password_hash);
         if (!isMatch) {
-          return { errorStatus: 401, error: 'Incorrect password.' };
+          return { errorStatus: 401, error: 'Invalid email or password.' };
         }
 
         const effectiveRole =

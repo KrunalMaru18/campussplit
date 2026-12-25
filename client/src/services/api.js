@@ -113,9 +113,12 @@ async function request(endpoint, options = {}, retries = 1) {
     }
 
     const currentServer = getServerBaseUrl() || (typeof window !== 'undefined' ? window.location.origin : '');
-    const msg = err.isTimeout
-      ? 'Connection timed out. Please check your internet connection or server status.'
-      : `Unable to reach server. Please check your internet connection or verify the server is running.`;
+    const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const msg = isOffline
+      ? 'Please check your internet connection and try again.'
+      : err.isTimeout
+      ? 'Connection timed out. Please check your internet connection and try again.'
+      : 'Unable to connect to server.';
     const netErr = new Error(msg);
     netErr.isNetworkError = true;
     netErr.serverUrl = currentServer;
@@ -144,7 +147,21 @@ async function request(endpoint, options = {}, retries = 1) {
         window.dispatchEvent(new Event('auth-logout'));
       }
     }
-    const error = new Error(data.error || 'Network request failed');
+    const isAuthEndpoint =
+      endpoint.includes('/auth/') ||
+      endpoint.includes('/admin/login') ||
+      endpoint.includes('/groups/join-with-auth');
+    let fallbackError = 'Network request failed';
+    if (response.status === 502 || response.status === 503 || response.status === 504) {
+      fallbackError = isAuthEndpoint
+        ? 'A temporary authentication service error occurred.'
+        : 'Unable to connect to server.';
+    } else if (response.status >= 500) {
+      fallbackError = isAuthEndpoint
+        ? 'A temporary authentication service error occurred.'
+        : 'A temporary server error occurred. Please try again.';
+    }
+    const error = new Error(data.error || fallbackError);
     error.status = response.status;
     error.code = data.code;
     throw error;

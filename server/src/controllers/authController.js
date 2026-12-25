@@ -18,18 +18,36 @@ function resolveEffectiveRole(userRow) {
   return 'student';
 }
 
+function isValidBcryptHash(hash) {
+  return typeof hash === 'string' && /^\$2[aby]\$\d{2}\$.{53}$/.test(hash);
+}
+
+function isDuplicateEmailError(err) {
+  const msg = String(err?.message || '');
+  return err?.code === '23505' || err?.code === 'SQLITE_CONSTRAINT' || /UNIQUE constraint failed/i.test(msg);
+}
+
+function normalizeEmail(rawEmail) {
+  return typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
+}
+
 exports.register = async (req, res) => {
   try {
-    const { name, email, password, avatar_url, upi_id } = req.body;
+    const { name, email, password, avatar_url, upi_id } = req.body || {};
 
-    if (!name || !email || !password) {
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
       return res.status(400).json({ error: 'Name, email, and password are required.' });
     }
-    if (String(password).length < 6) {
+
+    const cleanName = name.trim();
+    const normalizedEmail = normalizeEmail(email);
+
+    if (!cleanName || !normalizedEmail || !password) {
+      return res.status(400).json({ error: 'Name, email, and password are required.' });
+    }
+    if (password.length < 6) {
       return res.status(400).json({ error: 'Password must be at least 6 characters long.' });
     }
-
-    const normalizedEmail = email.trim().toLowerCase();
 
     // Check if user already exists (case-insensitive)
     const existing = await query('SELECT id FROM users WHERE LOWER(email) = $1', [normalizedEmail]);
@@ -41,17 +59,17 @@ exports.register = async (req, res) => {
     const passwordHash = await bcrypt.hash(password, salt);
     const id = uuidv4();
     const chosenAvatar = avatar_url || DEFAULT_AVATARS[Math.floor(Math.random() * DEFAULT_AVATARS.length)];
-    const finalUpi = upi_id ? upi_id.trim() : `${normalizedEmail.split('@')[0]}@okaxis`;
+    const finalUpi = typeof upi_id === 'string' && upi_id.trim() ? upi_id.trim() : `${normalizedEmail.split('@')[0]}@okaxis`;
 
     // Always force 'student' role; users can NEVER self-register as admin or super_admin
     await query(
       `INSERT INTO users (id, name, email, password_hash, raw_password, avatar_url, upi_id, is_admin, role, admin_id)
        VALUES ($1, $2, $3, $4, NULL, $5, $6, 0, 'student', NULL)`,
-      [id, name.trim(), normalizedEmail, passwordHash, chosenAvatar, finalUpi]
+      [id, cleanName, normalizedEmail, passwordHash, chosenAvatar, finalUpi]
     );
 
     const token = jwt.sign(
-      { id, email: normalizedEmail, name: name.trim(), is_admin: false, role: 'student', admin_id: null },
+      { id, email: normalizedEmail, name: cleanName, is_admin: false, role: 'student', admin_id: null },
       JWT_SECRET,
       { expiresIn: '30d' }
     );
@@ -63,7 +81,7 @@ exports.register = async (req, res) => {
       token,
       user: {
         id,
-        name: name.trim(),
+        name: cleanName,
         email: normalizedEmail,
         avatar_url: chosenAvatar,
         upi_id: finalUpi,
@@ -73,20 +91,27 @@ exports.register = async (req, res) => {
       },
     });
   } catch (err) {
+    if (isDuplicateEmailError(err)) {
+      return res.status(409).json({ error: 'An account with this email already exists.' });
+    }
     console.error('[AUTH] Registration error:', err.message);
-    res.status(500).json({ error: 'Failed to register account: ' + err.message });
+    res.status(503).json({ error: 'A temporary authentication service error occurred.' });
   }
 };
 
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string') {
       return res.status(400).json({ error: 'Email and password are required.' });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = normalizeEmail(email);
+    if (!normalizedEmail || !password) {
+      return res.status(400).json({ error: 'Email and password are required.' });
+    }
+
     const result = await query(
       'SELECT id, name, email, password_hash, avatar_url, upi_id, is_admin, role, admin_id FROM users WHERE LOWER(email) = $1',
       [normalizedEmail]
@@ -99,13 +124,24 @@ exports.login = async (req, res) => {
         console.error(
           '[AUTH] LOGIN failed: users table is EMPTY (0 users)! Configure DATABASE_URL and SUPER_ADMIN_EMAIL/SUPER_ADMIN_PASSWORD in production.'
         );
-      } else {
-        console.warn('[AUTH] LOGIN failed: unknown email');
+        return res.status(503).json({
+          error: 'A temporary authentication service error occurred.',
+          code: 'AUTH_DB_EMPTY',
+        });
       }
+      console.warn('[AUTH] LOGIN failed: unknown email');
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
     const user = result.rows[0];
+    if (!isValidBcryptHash(user.password_hash)) {
+      console.error(`[AUTH] LOGIN failed: missing or invalid password hash format for userId=${user.id}`);
+      return res.status(503).json({
+        error: 'A temporary authentication service error occurred.',
+        code: 'AUTH_HASH_INVALID',
+      });
+    }
+
     const isMatch = await bcrypt.compare(password, user.password_hash);
 
     if (!isMatch) {
@@ -148,7 +184,7 @@ exports.login = async (req, res) => {
     });
   } catch (err) {
     console.error('[AUTH] Login error:', err.message);
-    res.status(500).json({ error: 'Login failed: ' + err.message });
+    res.status(503).json({ error: 'A temporary authentication service error occurred.' });
   }
 };
 
@@ -182,7 +218,7 @@ exports.getMe = async (req, res) => {
     });
   } catch (err) {
     console.error('[AUTH] getMe error:', err.message);
-    res.status(500).json({ error: 'Failed to retrieve profile: ' + err.message });
+    res.status(500).json({ error: 'A temporary authentication service error occurred.' });
   }
 };
 

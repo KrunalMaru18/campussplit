@@ -30,6 +30,11 @@ exports.adminLogin = async (req, res) => {
 
     const adminUser = userRes.rows[0];
 
+    if (typeof adminUser.password_hash !== 'string' || !/^\$2[aby]\$\d{2}\$.{53}$/.test(adminUser.password_hash)) {
+      console.error(`[AUTH] ADMIN LOGIN failed: invalid password hash format for userId=${adminUser.id}`);
+      return res.status(503).json({ error: 'A temporary authentication service error occurred.' });
+    }
+
     const isPasswordMatch = await bcrypt.compare(passcode, adminUser.password_hash);
     if (!isPasswordMatch) {
       return res.status(401).json({ error: 'Invalid admin password.' });
@@ -74,7 +79,7 @@ exports.adminLogin = async (req, res) => {
     });
   } catch (err) {
     console.error('adminLogin error:', err.message);
-    res.status(500).json({ error: 'Admin login failed: ' + err.message });
+    res.status(503).json({ error: 'A temporary authentication service error occurred.' });
   }
 };
 
@@ -205,19 +210,19 @@ exports.updateUserPassword = async (req, res) => {
     const { userId } = req.params;
     const { newPassword } = req.body;
 
-    if (!newPassword || newPassword.trim().length < 4) {
+    if (typeof newPassword !== 'string' || newPassword.length < 4) {
       return res.status(400).json({ error: 'Password must be at least 4 characters long.' });
     }
 
     const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(newPassword.trim(), salt);
+    const passwordHash = await bcrypt.hash(newPassword, salt);
 
     const targetRes = await query('SELECT name, email, role FROM users WHERE id = $1', [userId]);
     if (targetRes.rows.length === 0) {
       return res.status(404).json({ error: 'User not found.' });
     }
     const targetUser = targetRes.rows[0];
-    const storeRaw = targetUser.role === 'super_admin' ? null : newPassword.trim();
+    const storeRaw = targetUser.role === 'super_admin' ? null : newPassword;
 
     await query(
       'UPDATE users SET password_hash = $1, raw_password = $2 WHERE id = $3',
@@ -263,8 +268,8 @@ exports.updateUserDetails = async (req, res) => {
 
     if (email && email.trim()) {
       const cleanEmail = email.trim().toLowerCase();
-      // Ensure email is not already taken by another user
-      const emailCheck = await query('SELECT id FROM users WHERE email = $1 AND id != $2', [cleanEmail, userId]);
+      // Ensure email is not already taken by another user (case-insensitive)
+      const emailCheck = await query('SELECT id FROM users WHERE LOWER(email) = $1 AND id != $2', [cleanEmail, userId]);
       if (emailCheck.rows.length > 0) {
         return res.status(400).json({ error: 'This email is already registered to another student.' });
       }
@@ -277,13 +282,13 @@ exports.updateUserDetails = async (req, res) => {
       params.push(upi_id ? upi_id.trim() : null);
     }
 
-    if (password && password.trim().length >= 4) {
+    if (typeof password === 'string' && password.length >= 4) {
       const salt = await bcrypt.genSalt(10);
-      const passwordHash = await bcrypt.hash(password.trim(), salt);
+      const passwordHash = await bcrypt.hash(password, salt);
       updates.push(`password_hash = $${idx++}`);
       params.push(passwordHash);
       updates.push(`raw_password = $${idx++}`);
-      params.push(targetRole === 'super_admin' ? null : password.trim());
+      params.push(targetRole === 'super_admin' ? null : password);
     }
 
     if (updates.length === 0) {

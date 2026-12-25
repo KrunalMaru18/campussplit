@@ -110,7 +110,7 @@ export default function JoinGroupDirect() {
         inviteCode,
         isNewUser: authMode === 'signup',
         name: name.trim(),
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         password,
         upi_id: upiId.trim(),
       });
