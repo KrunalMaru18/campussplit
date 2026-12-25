@@ -17,7 +17,16 @@ export const DEFAULT_SERVER_URL = import.meta.env.VITE_API_URL || 'https://campu
 export function getServerBaseUrl() {
   if (typeof window !== 'undefined') {
     const custom = localStorage.getItem('campussplit_server_url');
-    if (custom) return custom.trim().replace(/\/+$/, '');
+    if (custom) {
+      const cleaned = custom.trim().replace(/\/+$/, '');
+      const isHttpsWeb = window.location.protocol === 'https:' && !isNativeApp();
+      const isLocalOverride = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(cleaned);
+      // Prevent a stale localhost override saved in mobile localStorage from breaking live HTTPS web logins
+      if (!(isHttpsWeb && isLocalOverride)) {
+        return cleaned;
+      }
+      localStorage.removeItem('campussplit_server_url');
+    }
     if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL.trim().replace(/\/+$/, '');
     if (isNativeApp()) return DEFAULT_SERVER_URL;
   }

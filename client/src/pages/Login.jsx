@@ -33,7 +33,7 @@ export default function Login() {
     setError('');
 
     try {
-      const authenticatedUser = await login(email.trim(), password);
+      const authenticatedUser = await login(email.trim().toLowerCase(), password);
       const role = authenticatedUser?.role;
 
       if (role === 'super_admin') {
@@ -98,6 +98,8 @@ export default function Login() {
                 <Mail className="absolute left-3.5 top-3 w-4 h-4 text-[#A9A49A]" />
                 <input
                   type="email"
+                  name="email"
+                  inputMode="email"
                   autoComplete="email"
                   placeholder="you@campus.edu"
                   value={email}
@@ -119,6 +121,7 @@ export default function Login() {
                 <Lock className="absolute left-3.5 top-3 w-4 h-4 text-[#A9A49A]" />
                 <input
                   type={showPassword ? 'text' : 'password'}
+                  name="password"
                   autoComplete="current-password"
                   placeholder="Enter your password"
                   value={password}

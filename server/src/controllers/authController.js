@@ -93,7 +93,15 @@ exports.login = async (req, res) => {
     );
 
     if (result.rows.length === 0) {
-      console.warn('[AUTH] LOGIN failed: unknown email');
+      const countRes = await query('SELECT COUNT(*) AS count FROM users');
+      const totalUsers = Number(countRes.rows[0]?.count ?? countRes.rows[0]?.['count(*)'] ?? 0);
+      if (totalUsers === 0) {
+        console.error(
+          '[AUTH] LOGIN failed: users table is EMPTY (0 users)! Configure DATABASE_URL and SUPER_ADMIN_EMAIL/SUPER_ADMIN_PASSWORD in production.'
+        );
+      } else {
+        console.warn('[AUTH] LOGIN failed: unknown email');
+      }
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
