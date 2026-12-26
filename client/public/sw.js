@@ -1,13 +1,13 @@
-// CampusSplit Production PWA Service Worker (v2)
-const CACHE_NAME = 'campussplit-v2';
+// CampusSplit Production PWA Service Worker (v4)
+const CACHE_NAME = 'campussplit-v4';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/manifest.json',
-  '/icons/icon-192.svg',
-  '/icons/icon-512.svg',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  '/manifest.json?v=3',
+  '/icons/logo.png?v=3',
+  '/icons/icon-192.png?v=3',
+  '/icons/icon-512.png?v=3',
+  '/icons/apple-touch-icon.png?v=3'
 ];
 
 // Install Event: pre-cache application shell
