@@ -1,135 +1,208 @@
-# CampusSplit – Spend Together, Split Smartly 🎓💸
+# CampusSplit – Spend Together, Split Smartly
 
-CampusSplit is a modern, fully-responsive group expense-sharing web application specifically designed for college students. Roommates, trip squads, and project groups can record shared expenses, split bills equally, unequally, or by custom percentages, and automatically compute simplified settlement paths using the **Greedy Min-Cash-Flow Algorithm**.
+CampusSplit is a full-stack, mobile-responsive group expense-sharing platform built for college students. Roommates, trip squads, and project teams can record shared bills, split expenses equally, unequally, or by percentage, and compute minimal settlement transfers using the **Greedy Min-Cash-Flow Algorithm**.
 
----
-
-## 🌟 Key Features
-
-### 1. Modern Authentication & Profiles
-- College student signup and login with secure **bcrypt** password hashing and **JWT** session tokens.
-- User profile with avatar customization and **UPI ID** management for seamless mobile peer-to-peer settlements.
-- **1-Click Student Demo Logins** on the login page for rapid multi-perspective testing (Krunal, Aarav, Priya).
-
-### 2. Interactive Finance Dashboard
-- 4 primary metric cards: Total Group Expenses, Total Paid by Me, Amount Others Owe Me, and Amount I Owe.
-- Net balance status hero banner with instant visual indicator.
-- Active groups list with member count, total spending, and user balance badges.
-- Unified recent transaction feed tracking both expenses and settlements chronologically.
-- Category spending mini-visualizer.
-
-### 3. Comprehensive Group Management
-- Create groups with predefined student categories: *Hostel Roommates*, *College Trip*, *Food & Outings*, *Birthday Party*, *Project Team*, and *General*.
-- 6-character unique invite codes (`ROOM302`, `GOA2026`) and 1-click shareable join links (`/join/:inviteCode`).
-- Invite members by college email address.
-- Group settings with edit and delete permissions.
-
-### 4. Advanced Expense Splitting Engine
-- Add, edit, and delete shared bills with categories, payer selection, receipt notes, and date pickers.
-- **Three Mathematically Rigorous Splitting Methods**:
-  1. **Equal Split**: Automatically distributes amounts equally among checked members down to exact paisa/cents.
-  2. **Unequal Split**: Custom rupee amounts per participant with real-time balance validation (difference indicator).
-  3. **Percentage Split**: Custom percentages per participant with live 100% total check.
-
-### 5. Smart Balance Calculation & Debt Simplification (Min-Cash-Flow Algorithm)
-- Evaluates directed debts across all expenses and settlements.
-- Toggle between **Detailed Pairwise Debts** and **Simplified Settlements**.
-- Greedy Min-Cash-Flow algorithm collapses $N$ pairwise debts into a minimal set of direct transfers, eliminating unnecessary circular payments (e.g. saves $2$ to $5$ redundant payments per group).
-- **"Settle Now"** action buttons pre-fill payer, receiver, and debt amounts directly.
-
-### 6. Settle Up with UPI, Cash & Confetti
-- Record debt clearance payments between any two members.
-- Integrated UPI handle support with one-click **"Copy UPI"** and **"Open UPI App"** links (`upi://pay?pa=...`).
-- Celebratory confetti animation on debt settlement!
-- Complete settlement audit history.
-
-### 7. Financial Analytics & Visual Reports
-- Interactive charts powered by **Recharts**:
-  - Category spending donut chart with percentage breakdown.
-  - Monthly spending trends bar chart comparing group totals vs personal spending.
-  - Top spender leaderboard.
-- Filter analytics across all groups or inspect an individual group.
-
-### 8. Super Admin Command Center (Krunal Admin ID)
-- Specific Admin ID login (`ADMIN-KRUNAL-007` with passcode `admin@krunal2026`).
-- Dual identity for Krunal: regular student user + platform Super Admin.
-- Real-time campus spending volume, live WebSocket connections counter, and server diagnostics.
-- Student user directory with promote/demote and account management.
-- Group oversight with ability to inspect or remove groups.
-- Streaming live audit trail of platform events.
-
-### 9. Real-Time WebSocket Synchronization (Socket.io)
-- Automatic live synchronization across all connected clients.
-- When an expense or settlement is added in a group, all other active members see balances and lists update instantly without page reload.
-- Personal real-time notifications when receiving money.
-- Visual `🟢 Live Sync Active` status badge in the navbar.
-
-### 10. Premium Fintech UI/UX
-- Violet, Indigo, and Slate modern color palette.
-- Desktop sidebar navigation + Mobile fixed bottom navigation bar with quick floating action button.
-- Responsive modals with keyboard support and toast notification alerts.
+- **Live Application:** https://campussplit-vskl.onrender.com/
+- **GitHub Repository:** https://github.com/KrunalMaru18/campussplit
 
 ---
 
-## 🛠️ Technology Stack
+## Features
 
-- **Frontend**: React 18, Vite, Tailwind CSS, Lucide React, Recharts, Canvas Confetti.
-- **Backend**: Node.js, Express.js, JWT, bcryptjs, CORS.
-- **Database**: PostgreSQL support via `pg` pool, with zero-config persistent SQLite fallback for out-of-the-box local testing.
+- **Student Registration & Login:** Email normalization, `bcryptjs` password hashing, and `JWT` session authentication.
+- **Role-Based Access Control:** Separate `student`, `admin`, and `super_admin` permissions verified against the live database.
+- **Student Dashboard:** Real-time summary of total group spending, amount paid, amount owed, others owe me, active groups, and recent activity.
+- **Group Management:** Create groups, share 6-character invite codes or direct `/join/:inviteCode` links, invite members by email, and manage group settings.
+- **Expense Management:** Add, edit, and delete shared bills with categories, dates, payer selection, and descriptions.
+- **Three Splitting Methods:**
+  - **Equal Split** (exact paisa/cent distribution)
+  - **Unequal Split** (custom per-member amounts with live validation)
+  - **Percentage Split** (custom percentages validated to sum to `100%`)
+- **Automatic Balances & Debt Simplification:** Greedy Min-Cash-Flow algorithm minimizes redundant transfers between members.
+- **UPI Settlement Support:** Record settlements, copy UPI IDs, open `upi://pay` links, and track settlement history.
+- **Financial Analytics:** Interactive Recharts visualizations for category breakdowns, monthly trends, and group reports.
+- **Super Admin Dashboard:** Platform statistics, user directory, group oversight, and audit feed (with seamless switching between Admin and Student views).
+- **Real-Time Synchronization:** Live Socket.io updates across connected clients for expenses, balances, and settlements.
+- **Responsive Mobile & Desktop UI:** Adaptive layouts with bottom navigation on mobile, iOS safe-area support, and PWA manifest.
 
 ---
 
-## 🚀 Quick Start Guide
+## Technology Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18, Vite, Tailwind CSS, Lucide React, Recharts |
+| **Backend** | Node.js, Express.js, CORS |
+| **Database** | PostgreSQL (`pg` pool) for production; SQLite (`sqlite3`) fallback for local development |
+| **Auth & Security** | JSON Web Tokens (`jsonwebtoken`), `bcryptjs` |
+| **Real-Time** | Socket.io (`socket.io` / `socket.io-client`) |
+| **Hosting** | Render Web Service (`render.yaml`) + managed PostgreSQL (e.g. Neon) |
+
+---
+
+## Local Installation Guide
 
 ### Prerequisites
-- Node.js (v18 or higher)
-- npm
 
-### 1. Launch CampusSplit
-From the root directory:
+- **Node.js** v18 or higher
+- **npm**
+
+### 1. Clone the Repository
+
 ```bash
-npm start
+git clone https://github.com/KrunalMaru18/campussplit.git
+cd campussplit
 ```
-*(Or run `node start.js`)*
 
-This starts:
-- **API Server** on `http://localhost:5000`
-- **Vite React App** on `http://localhost:5173`
+### 2. Install Dependencies
+
+Install both backend and frontend dependencies (matches `package.json` `build:all` script):
+
+```bash
+npm --prefix server install
+npm --prefix client install --include=dev
+```
+
+*(Or run `npm run build:all` from the repository root to install both and build `client/dist`.)*
+
+### 3. Configure Environment Variables
+
+Copy the example templates and configure your own values locally (never commit `.env` files):
+
+- Backend: copy `server/.env.example` → `server/.env`
+- Frontend (optional, only if frontend and backend are hosted on separate domains): copy `client/.env.example` → `client/.env`
+
+Key environment variables:
+
+```env
+PORT=5000
+NODE_ENV=development
+JWT_SECRET=<your-strong-random-secret>
+
+# Leave empty for local SQLite dev; REQUIRED for production PostgreSQL
+DATABASE_URL=<your-postgresql-connection-string>
+REQUIRE_POSTGRES=false
+
+# Optional: bootstrap initial Super Admin account once on startup
+SUPER_ADMIN_NAME=<admin-name>
+SUPER_ADMIN_EMAIL=<admin-email>
+SUPER_ADMIN_PASSWORD=<strong-admin-password>
+SUPER_ADMIN_ID=<custom-admin-id>
+```
+
+### 4. Start the Application Locally
+
+- **Development (frontend + backend together):**
+  ```bash
+  node start.js
+  ```
+  - Backend API: `http://localhost:5000`
+  - Vite Frontend: `http://localhost:5173` (proxies `/api` and `/socket.io` to `http://localhost:5000`)
+
+- **Run separately:**
+  ```bash
+  # Terminal 1 – Backend
+  npm run server
+
+  # Terminal 2 – Frontend
+  npm run client
+  ```
+
+- **Production build & unified server locally:**
+  ```bash
+  npm run build
+  npm run start:prod
+  ```
+
+- **Optional local sample seed (non-production only):**
+  ```bash
+  npm run seed
+  ```
 
 ---
 
-## 👥 Demo Accounts (Pre-seeded)
+## Database Configuration
 
-Use any of these demo student accounts (Password for all: `password123`):
+- **Local development:** If `DATABASE_URL` is unset and `REQUIRE_POSTGRES` is not `true`, the server uses SQLite at `server/data/campussplit.db` (ignored by Git).
+- **Production:** Must use a **persistent PostgreSQL database** (such as Neon PostgreSQL, Supabase, or Render PostgreSQL).
+  - Set `DATABASE_URL` to your PostgreSQL connection string (`postgresql://...`).
+  - Set `REQUIRE_POSTGRES=true` in production so the server refuses to boot on ephemeral container-disk SQLite.
+  - Even if `REQUIRE_POSTGRES` is unset, whenever `DATABASE_URL` is configured and PostgreSQL cannot be reached, the server **refuses to silently fall back to SQLite** to protect existing data.
+- **Health endpoints:**
+  - `GET /api/health` — Basic server liveness and database summary.
+  - `GET /api/health/db` — Live database connectivity, table integrity, and record counts (no credentials exposed).
 
-| Name | Email | Default UPI ID | Sample Groups |
-| :--- | :--- | :--- | :--- |
-| **Krunal** | `krunal@campus.edu` | `krunal@okaxis` | Hostel Room 302, Goa Trip 2026, Foodies Squad |
-| **Aarav Sharma** | `aarav@campus.edu` | `aaravsharma@okhdfcbank` | Hostel Room 302, Goa Trip, Birthday Party |
-| **Priya Patel** | `priya@campus.edu` | `priyapatel@oksbi` | Goa Trip, Foodies Squad, Birthday Party |
-| **Rohan Verma** | `rohan@campus.edu` | `rohanv@paytm` | Hostel Room 302, Goa Trip, Birthday Party |
-| **Sneha Kulkarni**| `sneha@campus.edu` | `snehak@icici` | Goa Trip, Foodies Squad |
+### Safe SQLite → PostgreSQL Migration
 
-*(You can also click any of the 1-click demo buttons on the Login page!)*
+Before migrating any local SQLite data to PostgreSQL:
+1. Inspect your target PostgreSQL tables first to avoid creating duplicate records.
+2. Back up both databases before writing.
+3. Run the non-destructive migration script (`ON CONFLICT DO NOTHING`, inside a transaction):
 
-### 👑 Super Admin Portal Credentials
+```bash
+DATABASE_URL="postgresql://<user>:<password>@<host>/<db>?sslmode=require" node server/src/database/migrateSqliteToPg.js
+```
 
-- **Admin Login URL**: `http://localhost:5173/admin/login`
-- **Specific Admin ID**: `ADMIN-KRUNAL-007`
-- **Admin Passcode**: `admin@krunal2026`
-- **Dual Role**: When logged in as Krunal (`krunal@campus.edu`), you can also click the **"Admin Portal"** button directly in the navbar or sidebar!
+> Never commit database dumps, `.db` files, or real connection strings to Git.
 
 ---
 
-## 🧮 Debt Simplification Algorithm
+## Deployment Guide (Render)
 
-The algorithm operates on the net balance vector $\vec{b}$ where:
+This repository includes [render.yaml](render.yaml) for unified full-stack deployment on Render (Express serves both `/api/*` and the built Vite SPA in `client/dist`):
+
+1. Connect `https://github.com/KrunalMaru18/campussplit` to a **Render Web Service** (or Blueprint using `render.yaml`).
+2. Render runs:
+   - **Build Command:** `npm run build:all`
+   - **Start Command:** `npm run start:prod`
+   - **Health Check Path:** `/api/health`
+3. Configure these environment variables in **Render Dashboard → Environment**:
+   - `NODE_ENV=production`
+   - `PORT=10000`
+   - `JWT_SECRET` (generated strong random secret)
+   - `DATABASE_URL` (persistent PostgreSQL connection string)
+   - `REQUIRE_POSTGRES=true`
+   - `SUPER_ADMIN_NAME`, `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD`, `SUPER_ADMIN_ID` (optional one-time Super Admin bootstrap)
+4. Verify deployment at:
+   - App: https://campussplit-vskl.onrender.com/
+   - DB health: `https://campussplit-vskl.onrender.com/api/health/db`
+
+> **Free-tier note:** Render Free services spin down after inactivity; the first request after sleep may take 15–45 seconds to wake up.
+
+---
+
+## Recent Authentication Updates
+
+The latest authentication improvements strengthen student login reliability and security:
+
+- **Consistent email normalization:** Trims and lowercases emails across login, registration, direct group-join auth, and admin duplicate checks.
+- **Secure bcrypt hash verification:** Validates bcrypt hash format before `bcrypt.compare()` and avoids mutating/trimming actual password strings.
+- **Improved input validation:** Rejects missing, empty, or non-string credentials safely with HTTP `400`.
+- **Duplicate email handling:** Maps unique-constraint errors cleanly to HTTP `409`.
+- **Better frontend network & cold-start error handling:** Uses a `45s` timeout for cloud wake-ups and separates offline errors, timeouts, server-unavailable (`502`/`503`/`504`), auth service errors (`500`/`503`), permission errors (`403`), and invalid credentials (`401`).
+- **Safe database error responses:** Removes raw internal database error messages from API responses.
+- **Empty production database detection:** Logs a clear error and returns HTTP `503` (`AUTH_DB_EMPTY`) instead of a misleading invalid-password message if the `users` table is empty.
+- **Better session verification:** Clears stale local overrides on HTTPS web, isolates student/admin tokens, and never returns plaintext `raw_password` values from admin APIs.
+
+> **Status note:** Do not assume production authentication is fully operational until persistent PostgreSQL (`DATABASE_URL` + `REQUIRE_POSTGRES=true`) is configured, verified via `/api/health/db`, and tested with live user registration/login on the deployed site.
+
+---
+
+## Security Notes
+
+- All actual passwords, passcodes, demo credentials, and sensitive configuration values have been removed from this README.
+- **Important:** If any administrator password, passcode, or secret was previously committed to Git history, **rotate it immediately** in your production environment variables and database.
+- Never commit `.env` files, `*.db` files, backup JSON exports, `JWT_SECRET`, or `DATABASE_URL` values.
+
+---
+
+## Debt Simplification Algorithm
+
+For each member $i$ in a group, net balance is computed as:
+
 $$b_i = \sum \text{Paid}_i - \sum \text{Owed}_i$$
 
-1. Filter users into Creditors ($b_c > 0$) and Debtors ($b_d < 0$).
-2. Sort creditors and debtors by absolute balance descending.
-3. Greedily match the largest debtor with the largest creditor:
-   $$T = \min(|b_d|, b_c)$$
-   Transfer $T$ from debtor to creditor.
-4. Decrement balances and repeat until all balances are within $\pm 0.01$.
-5. Reduces graph edges from $O(V^2)$ to at most $V-1$ transactions.
+1. Partition members into creditors ($b_c > 0$) and debtors ($b_d < 0$).
+2. Sort both lists descending by magnitude.
+3. Repeatedly settle $T = \min(|b_d|, b_c)$ from the largest debtor to the largest creditor.
+4. Continue until all balances fall within $\pm 0.01$, yielding at most $V - 1$ transfers.

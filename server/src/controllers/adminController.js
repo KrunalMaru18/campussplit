@@ -116,19 +116,19 @@ exports.getAdminStats = async (req, res) => {
   }
 };
 
-// 3. User Management
+// 3. User Management (never returns plaintext passwords)
 exports.getAdminUsers = async (req, res) => {
   try {
     const usersRes = await query(
       `SELECT u.id, u.name, u.email, u.avatar_url, u.upi_id, u.is_admin, u.role, u.admin_id,
-              CASE WHEN u.role = 'super_admin' THEN NULL ELSE u.raw_password END as raw_password,
+              NULL as raw_password,
               u.created_at,
               COUNT(DISTINCT gm.group_id) as groups_count,
               COALESCE(SUM(e.amount), 0) as total_paid
        FROM users u
        LEFT JOIN group_members gm ON u.id = gm.user_id
        LEFT JOIN expenses e ON u.id = e.paid_by_id
-       GROUP BY u.id, u.name, u.email, u.avatar_url, u.upi_id, u.is_admin, u.role, u.admin_id, u.raw_password, u.created_at
+       GROUP BY u.id, u.name, u.email, u.avatar_url, u.upi_id, u.is_admin, u.role, u.admin_id, u.created_at
        ORDER BY u.created_at DESC`
     );
 
@@ -222,11 +222,10 @@ exports.updateUserPassword = async (req, res) => {
       return res.status(404).json({ error: 'User not found.' });
     }
     const targetUser = targetRes.rows[0];
-    const storeRaw = targetUser.role === 'super_admin' ? null : newPassword;
 
     await query(
-      'UPDATE users SET password_hash = $1, raw_password = $2 WHERE id = $3',
-      [passwordHash, storeRaw, userId]
+      'UPDATE users SET password_hash = $1, raw_password = NULL WHERE id = $2',
+      [passwordHash, userId]
     );
 
     emitToAdmin('ADMIN_AUDIT', {
@@ -287,8 +286,7 @@ exports.updateUserDetails = async (req, res) => {
       const passwordHash = await bcrypt.hash(password, salt);
       updates.push(`password_hash = $${idx++}`);
       params.push(passwordHash);
-      updates.push(`raw_password = $${idx++}`);
-      params.push(targetRole === 'super_admin' ? null : password);
+      updates.push(`raw_password = NULL`);
     }
 
     if (updates.length === 0) {
@@ -300,7 +298,7 @@ exports.updateUserDetails = async (req, res) => {
     await query(updateSql, params);
 
     const updatedUserRes = await query(
-      "SELECT id, name, email, avatar_url, upi_id, is_admin, role, admin_id, CASE WHEN role = 'super_admin' THEN NULL ELSE raw_password END as raw_password FROM users WHERE id = $1",
+      'SELECT id, name, email, avatar_url, upi_id, is_admin, role, admin_id, NULL as raw_password FROM users WHERE id = $1',
       [userId]
     );
 

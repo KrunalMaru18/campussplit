@@ -58,8 +58,8 @@ export function setAuthToken(token) {
   }
 }
 
-// Timeout duration in milliseconds
-const REQUEST_TIMEOUT_MS = 15000;
+// Timeout duration in milliseconds (Render Free Tier cold starts can take 15-45s)
+const REQUEST_TIMEOUT_MS = 45000;
 
 async function executeFetch(url, options) {
   const controller = new AbortController();
@@ -117,10 +117,11 @@ async function request(endpoint, options = {}, retries = 1) {
     const msg = isOffline
       ? 'Please check your internet connection and try again.'
       : err.isTimeout
-      ? 'Connection timed out. Please check your internet connection and try again.'
+      ? 'The server is waking up or taking longer than expected. Please try again in a moment.'
       : 'Unable to connect to server.';
     const netErr = new Error(msg);
     netErr.isNetworkError = true;
+    netErr.isTimeout = Boolean(err.isTimeout);
     netErr.serverUrl = currentServer;
     throw netErr;
   }
@@ -152,10 +153,14 @@ async function request(endpoint, options = {}, retries = 1) {
       endpoint.includes('/admin/login') ||
       endpoint.includes('/groups/join-with-auth');
     let fallbackError = 'Network request failed';
-    if (response.status === 502 || response.status === 503 || response.status === 504) {
+    if (response.status === 403) {
+      fallbackError = 'Access denied. You do not have permission for this action.';
+    } else if (response.status === 502 || response.status === 504) {
+      fallbackError = 'Server is waking up or temporarily unavailable. Please wait a moment and try again.';
+    } else if (response.status === 503) {
       fallbackError = isAuthEndpoint
         ? 'A temporary authentication service error occurred.'
-        : 'Unable to connect to server.';
+        : 'Server is waking up or temporarily unavailable. Please wait a moment and try again.';
     } else if (response.status >= 500) {
       fallbackError = isAuthEndpoint
         ? 'A temporary authentication service error occurred.'
